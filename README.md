@@ -13,7 +13,7 @@ A full-stack e-commerce starter project with:
 
 ## Features
 
-- User registration with email OTP verification
+- User registration with email verification code
 - Dedicated admin login endpoint
 - Product listing from MongoDB
 - Add to cart and quantity updates
@@ -25,7 +25,7 @@ A full-stack e-commerce starter project with:
 
 - Node.js 18+
 - MongoDB running locally (or a cloud URI)
-- SMTP credentials for sending registration OTP emails
+- Resend API key for sending verification emails on free Render
 
 ## 2) Setup
 
@@ -49,12 +49,8 @@ PORT=5000
 MONGODB_URI=mongodb://127.0.0.1:27017/ecommerce_db
 JWT_SECRET=replace_with_long_random_secret
 FRONTEND_URLS=http://localhost:5173,http://localhost:5174
-SMTP_HOST=smtp.example.com
-SMTP_PORT=587
-SMTP_SECURE=false
-SMTP_USER=your_smtp_username
-SMTP_PASS=your_smtp_password
-MAIL_FROM=your_verified_sender@example.com
+RESEND_API_KEY=re_xxxxxxxxx
+MAIL_FROM=onboarding@resend.dev
 MAIL_FROM_NAME=Nova Mart
 ```
 
@@ -101,11 +97,11 @@ npm run frontend
 ## Registration Flow
 
 1. Enter name, email, phone number and password.
-2. Click `Send OTP`.
-3. Enter the 6-digit OTP received by email.
-4. Click `Verify OTP & Register`.
+2. Click `Send Verification Code`.
+3. Enter the 6-digit code received by email.
+4. Click `Verify Code & Create Account`.
 
-If SMTP is not configured in local development, the backend logs the OTP to the server console instead of sending an email.
+If email delivery is not configured in local development, the backend logs the verification code to the server console instead of sending an email.
 
 ## API Endpoints
 
@@ -125,6 +121,7 @@ If SMTP is not configured in local development, the backend logs the OTP to the 
 - Cart state is stored in browser localStorage.
 - Checkout currently uses `Cash on Delivery` placeholder payment method.
 - Use `FRONTEND_URLS` to allow more than one frontend origin (for example customer + admin app URLs).
+- `MAIL_FROM=onboarding@resend.dev` is good for quick testing. To send to recipients other than the email address on your Resend account, verify your own domain in Resend and change `MAIL_FROM` to that domain.
 
 ## Deploy
 
@@ -155,12 +152,8 @@ This repo includes a root `render.yaml` blueprint configured for the `backend/` 
 MONGODB_URI=your_mongodb_connection_string
 FRONTEND_URLS=https://your-site-name.netlify.app
 JWT_SECRET=your_strong_random_secret
-SMTP_HOST=smtp.example.com
-SMTP_PORT=587
-SMTP_SECURE=false
-SMTP_USER=your_smtp_username
-SMTP_PASS=your_smtp_password
-MAIL_FROM=your_verified_sender@example.com
+RESEND_API_KEY=re_xxxxxxxxx
+MAIL_FROM=onboarding@resend.dev
 MAIL_FROM_NAME=Nova Mart
 ```
 
