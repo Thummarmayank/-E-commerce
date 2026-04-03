@@ -59,7 +59,7 @@ const validateRegistrationPayload = ({ name, email, phoneNumber, password, otp }
   }
 
   if (requireOtp && !OTP_PATTERN.test(otp)) {
-    return "Please enter the 6-digit OTP sent to your email";
+    return "Please enter the 6-digit verification code sent to your email";
   }
 
   return "";
@@ -104,7 +104,7 @@ const requestRegistrationOtp = async (req, res) => {
     const millisecondsSinceLastSend = Date.now() - existingPending.lastSentAt.getTime();
     if (millisecondsSinceLastSend < OTP_RESEND_COOLDOWN_MS) {
       const waitSeconds = Math.max(1, Math.ceil((OTP_RESEND_COOLDOWN_MS - millisecondsSinceLastSend) / 1000));
-      return res.status(429).json({ message: `Please wait ${waitSeconds} seconds before requesting another OTP` });
+      return res.status(429).json({ message: `Please wait ${waitSeconds} seconds before requesting another verification code` });
     }
   }
 
@@ -147,21 +147,21 @@ const registerUser = async (req, res) => {
 
   const pendingRegistration = await PendingRegistration.findOne({ email: registration.email });
   if (!pendingRegistration) {
-    return res.status(400).json({ message: "Request a new OTP before creating your account" });
+    return res.status(400).json({ message: "Request a new verification code before creating your account" });
   }
 
   if (pendingRegistration.phoneNumber !== registration.phoneNumber || pendingRegistration.name !== registration.name) {
-    return res.status(400).json({ message: "Your registration details changed. Request a fresh OTP and try again" });
+    return res.status(400).json({ message: "Your registration details changed. Request a fresh verification code and try again" });
   }
 
   if (pendingRegistration.expiresAt.getTime() < Date.now()) {
     await pendingRegistration.deleteOne();
-    return res.status(400).json({ message: "This OTP has expired. Request a new one" });
+    return res.status(400).json({ message: "This verification code has expired. Request a new one" });
   }
 
   if (pendingRegistration.attemptCount >= MAX_OTP_ATTEMPTS) {
     await pendingRegistration.deleteOne();
-    return res.status(400).json({ message: "Too many invalid OTP attempts. Request a new OTP" });
+    return res.status(400).json({ message: "Too many invalid verification code attempts. Request a new one" });
   }
 
   const isOtpValid = await bcrypt.compare(registration.otp, pendingRegistration.otpHash);
@@ -170,11 +170,11 @@ const registerUser = async (req, res) => {
 
     if (pendingRegistration.attemptCount >= MAX_OTP_ATTEMPTS) {
       await pendingRegistration.deleteOne();
-      return res.status(400).json({ message: "Too many invalid OTP attempts. Request a new OTP" });
+      return res.status(400).json({ message: "Too many invalid verification code attempts. Request a new one" });
     }
 
     await pendingRegistration.save();
-    return res.status(400).json({ message: "Invalid OTP. Please try again" });
+    return res.status(400).json({ message: "Invalid verification code. Please try again" });
   }
 
   const user = await User.create({

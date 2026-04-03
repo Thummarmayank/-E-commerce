@@ -38,7 +38,7 @@ function RegisterPage() {
     setOtpRequested(false);
     setFormData((prev) => ({ ...prev, otp: "" }));
     setError("");
-    setSuccess("Update your details and request a fresh OTP.");
+    setSuccess("Update your details and request a fresh verification code.");
   };
 
   const getSanitizedRegistrationData = () => {
@@ -90,9 +90,9 @@ function RegisterPage() {
     try {
       const response = await requestRegistrationOtp(payload);
       setOtpRequested(true);
-      setSuccess(response.message || `OTP sent to ${payload.email}.`);
+      setSuccess(response.message || `Verification code sent to ${payload.email}.`);
     } catch (err) {
-      setError(err.response?.data?.message || "Could not send OTP right now.");
+      setError(err.response?.data?.message || "Could not send the verification code right now.");
     } finally {
       setLoading(false);
     }
@@ -113,7 +113,7 @@ function RegisterPage() {
     }
 
     if (!/^\d{6}$/.test(String(formData.otp).trim())) {
-      setError("Enter the 6-digit OTP sent to your email.");
+      setError("Enter the 6-digit verification code sent to your email.");
       return;
     }
 
@@ -137,7 +137,7 @@ function RegisterPage() {
   return (
     <section className="form-container auth-page">
       <h1 className="page-title">Create Account</h1>
-      <p className="status-text">Register with your email, phone number and a one-time OTP verification.</p>
+      <p className="status-text">Sign up with your email and phone number. We will send a 6-digit email verification code.</p>
       <form onSubmit={handleSubmit} className="form-card">
         <label>
           Name
@@ -200,7 +200,7 @@ function RegisterPage() {
 
         {otpRequested && (
           <label>
-            Email OTP
+            Email Verification Code
             <input
               type="text"
               name="otp"
@@ -210,7 +210,7 @@ function RegisterPage() {
               maxLength="6"
               value={formData.otp}
               onChange={handleChange}
-              placeholder="Enter 6-digit OTP"
+              placeholder="Enter 6-digit code"
               disabled={loading}
             />
           </label>
@@ -219,12 +219,20 @@ function RegisterPage() {
         {error && <p className="error">{error}</p>}
         {success && <p className="success">{success}</p>}
 
-        <button disabled={loading}>{loading ? (otpRequested ? "Verifying..." : "Sending OTP...") : otpRequested ? "Verify OTP & Register" : "Send OTP"}</button>
+        <button disabled={loading}>
+          {loading
+            ? otpRequested
+              ? "Checking Code..."
+              : "Sending Code..."
+            : otpRequested
+              ? "Verify Code & Create Account"
+              : "Send Verification Code"}
+        </button>
 
         {otpRequested && (
           <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
             <button type="button" className="button-link secondary" onClick={handleRequestOtp} disabled={loading}>
-              Resend OTP
+              Resend Code
             </button>
             <button type="button" className="button-link secondary" onClick={unlockDetails} disabled={loading}>
               Change Details

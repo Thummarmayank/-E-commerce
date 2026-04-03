@@ -47,14 +47,14 @@ const sendRegistrationOtpEmail = async ({ email, name, otp }) => {
 
   if (!isMailConfigured(config)) {
     if (process.env.NODE_ENV !== "production") {
-      console.log(`[DEV OTP] Registration OTP for ${email}: ${otp}`);
+      console.log(`[DEV OTP] Registration code for ${email}: ${otp}`);
       return {
         delivery: "log",
-        message: "OTP generated. Check backend logs because SMTP is not configured yet.",
+        message: "Verification code generated. Check backend logs because SMTP is not configured yet.",
       };
     }
 
-    throw new Error("Email OTP is not configured. Set SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS and MAIL_FROM.");
+    throw new Error("Email verification is not configured. Set SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS and MAIL_FROM.");
   }
 
   const transporter = getTransporter(config);
@@ -63,14 +63,14 @@ const sendRegistrationOtpEmail = async ({ email, name, otp }) => {
   await transporter.sendMail({
     from: `"${config.fromName}" <${config.fromAddress}>`,
     to: email,
-    subject: "Your Nova Mart registration OTP",
-    text: `Hello ${greetingName},\n\nYour OTP for Nova Mart registration is ${otp}. It expires in 10 minutes.\n\nIf you did not request this, please ignore this email.`,
-    html: `<p>Hello ${greetingName},</p><p>Your OTP for Nova Mart registration is <strong style="font-size: 1.1rem; letter-spacing: 0.18rem;">${otp}</strong>.</p><p>This OTP expires in <strong>10 minutes</strong>.</p><p>If you did not request this, you can ignore this email.</p>`,
+    subject: "Your Nova Mart email verification code",
+    text: `Hello ${greetingName},\n\nYour Nova Mart email verification code is ${otp}. It expires in 10 minutes.\n\nIf you did not request this, please ignore this email.`,
+    html: `<p>Hello ${greetingName},</p><p>Your Nova Mart email verification code is <strong style="font-size: 1.1rem; letter-spacing: 0.18rem;">${otp}</strong>.</p><p>This code expires in <strong>10 minutes</strong>.</p><p>If you did not request this, you can ignore this email.</p>`,
   });
 
   return {
     delivery: "email",
-    message: "OTP sent to your email address.",
+    message: "Verification code sent to your email. Please check inbox and spam.",
   };
 };
 
