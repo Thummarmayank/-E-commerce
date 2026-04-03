@@ -15,6 +15,10 @@ const userSchema = new mongoose.Schema(
       lowercase: true,
       trim: true,
     },
+    phoneNumber: {
+      type: String,
+      trim: true,
+    },
     password: {
       type: String,
       required: true,
@@ -28,6 +32,8 @@ const userSchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
+
+userSchema.index({ phoneNumber: 1 }, { unique: true, sparse: true });
 
 userSchema.pre("save", async function hashPassword(next) {
   if (!this.isModified("password")) {

@@ -1,10 +1,10 @@
-﻿# MERN E-Commerce Web App
+# MERN E-Commerce Web App
 
 A full-stack e-commerce starter project with:
 - Frontend: React + Vite
 - Backend: Node.js + Express
 - Database: MongoDB + Mongoose
-- Auth: JWT-based user authentication
+- Auth: JWT-based user authentication with email OTP registration
 
 ## Project Structure
 
@@ -13,7 +13,7 @@ A full-stack e-commerce starter project with:
 
 ## Features
 
-- User registration and login
+- User registration with email OTP verification
 - Dedicated admin login endpoint
 - Product listing from MongoDB
 - Add to cart and quantity updates
@@ -25,6 +25,7 @@ A full-stack e-commerce starter project with:
 
 - Node.js 18+
 - MongoDB running locally (or a cloud URI)
+- SMTP credentials for sending registration OTP emails
 
 ## 2) Setup
 
@@ -48,6 +49,13 @@ PORT=5000
 MONGODB_URI=mongodb://127.0.0.1:27017/ecommerce_db
 JWT_SECRET=replace_with_long_random_secret
 FRONTEND_URLS=http://localhost:5173,http://localhost:5174
+SMTP_HOST=smtp.example.com
+SMTP_PORT=587
+SMTP_SECURE=false
+SMTP_USER=your_smtp_username
+SMTP_PASS=your_smtp_password
+MAIL_FROM=your_verified_sender@example.com
+MAIL_FROM_NAME=Nova Mart
 ```
 
 Create `frontend/.env` from `frontend/.env.example`:
@@ -90,8 +98,18 @@ npm run frontend
 - Backend: `http://localhost:5000`
 - Health API: `http://localhost:5000/api/health`
 
+## Registration Flow
+
+1. Enter name, email, phone number and password.
+2. Click `Send OTP`.
+3. Enter the 6-digit OTP received by email.
+4. Click `Verify OTP & Register`.
+
+If SMTP is not configured in local development, the backend logs the OTP to the server console instead of sending an email.
+
 ## API Endpoints
 
+- `POST /api/auth/register/request-otp`
 - `POST /api/auth/register`
 - `POST /api/auth/login`
 - `POST /api/auth/admin/login`
@@ -136,10 +154,17 @@ This repo includes a root `render.yaml` blueprint configured for the `backend/` 
 ```bash
 MONGODB_URI=your_mongodb_connection_string
 FRONTEND_URLS=https://your-site-name.netlify.app
+JWT_SECRET=your_strong_random_secret
+SMTP_HOST=smtp.example.com
+SMTP_PORT=587
+SMTP_SECURE=false
+SMTP_USER=your_smtp_username
+SMTP_PASS=your_smtp_password
+MAIL_FROM=your_verified_sender@example.com
+MAIL_FROM_NAME=Nova Mart
 ```
 
-4. Keep `JWT_SECRET` set to a strong random value.
-5. Deploy the API and confirm the health endpoint works:
+4. Deploy the API and confirm the health endpoint works:
 
 ```bash
 https://your-render-service.onrender.com/api/health

@@ -46,7 +46,7 @@ const sampleProducts = [
 ];
 
 const seedAdmin = async () => {
-  const adminEmail = process.env.ADMIN_EMAIL || "admin@novamart.com" || "MAYANK@novamart.com";
+  const adminEmail = process.env.ADMIN_EMAIL || "admin@novamart.com" || "@novamart.com";
   const adminPassword = process.env.ADMIN_PASSWORD || "admin123"|| "Nova@123";
   const normalizedAdminEmail = adminEmail.trim().toLowerCase();
 

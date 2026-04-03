@@ -4,6 +4,11 @@ import Product from "../models/Product.js";
 const ORDER_STATUSES = ["Pending", "Accepted", "Paid", "Shipped", "Delivered", "Cancelled", "Returned"];
 const TERMINAL_STATUSES = new Set(["Cancelled", "Returned"]);
 const CUSTOMER_REQUEST_TYPES = new Set(["cancel", "return"]);
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const PERSON_NAME_PATTERN = /^[A-Za-z][A-Za-z\s.'-]{1,59}$/;
+const PLACE_PATTERN = /^[A-Za-z][A-Za-z\s.'-]{1,49}$/;
+const POSTAL_CODE_PATTERN = /^[A-Za-z0-9][A-Za-z0-9\s-]{3,9}$/;
+const PHONE_NUMBER_PATTERN = /^\+?[1-9]\d{9,14}$/;
 
 const ADMIN_STATUS_TRANSITIONS = {
   Pending: new Set(["Accepted", "Cancelled"]),
@@ -22,6 +27,9 @@ const DEFAULT_ESTIMATED_DELIVERY_DAYS = 7;
 const MAX_ESTIMATED_DELIVERY_DAYS = 15;
 
 const roundCurrency = (value) => Math.round((value + Number.EPSILON) * 100) / 100;
+const normalizeText = (value = "") => value.trim().replace(/\s+/g, " ");
+const normalizeEmail = (value = "") => value.trim().toLowerCase();
+const normalizePhoneNumber = (value = "") => value.trim().replace(/[\s()-]/g, "");
 
 const aggregateQtyByProduct = (items) => {
   const qtyByProduct = new Map();
@@ -41,14 +49,44 @@ const aggregateQtyByProduct = (items) => {
 };
 
 const validateShippingAddress = (shippingAddress) => {
-  return (
-    shippingAddress &&
-    shippingAddress.fullName &&
-    shippingAddress.address &&
-    shippingAddress.city &&
-    shippingAddress.postalCode &&
-    shippingAddress.country
-  );
+  const sanitized = {
+    fullName: normalizeText(shippingAddress?.fullName),
+    address: normalizeText(shippingAddress?.address),
+    city: normalizeText(shippingAddress?.city),
+    postalCode: normalizeText(shippingAddress?.postalCode),
+    country: normalizeText(shippingAddress?.country),
+    phoneNumber: normalizePhoneNumber(shippingAddress?.phoneNumber),
+  };
+
+  if (!sanitized.fullName || !sanitized.address || !sanitized.city || !sanitized.postalCode || !sanitized.country || !sanitized.phoneNumber) {
+    return { ok: false, message: "Shipping address is incomplete" };
+  }
+
+  if (!PERSON_NAME_PATTERN.test(sanitized.fullName)) {
+    return { ok: false, message: "Enter a valid full name." };
+  }
+
+  if (sanitized.address.length < 5) {
+    return { ok: false, message: "Enter a valid address." };
+  }
+
+  if (!PLACE_PATTERN.test(sanitized.city)) {
+    return { ok: false, message: "Enter a valid city name." };
+  }
+
+  if (!POSTAL_CODE_PATTERN.test(sanitized.postalCode)) {
+    return { ok: false, message: "Enter a valid PIN / postal code." };
+  }
+
+  if (!PLACE_PATTERN.test(sanitized.country)) {
+    return { ok: false, message: "Enter a valid country name." };
+  }
+
+  if (!PHONE_NUMBER_PATTERN.test(sanitized.phoneNumber)) {
+    return { ok: false, message: "Enter a valid phone number." };
+  }
+
+  return { ok: true, value: sanitized };
 };
 
 const calculateEstimatedDeliveryDate = (days, fromDate = new Date()) => {
@@ -74,6 +112,11 @@ const clearCustomerRequest = (order) => {
     message: "",
     createdAt: null,
   };
+};
+
+const hydrateAdminOrder = async (order) => {
+  await order.populate("user", "name email");
+  return order;
 };
 
 const revertStockAdjustments = async (adjustedProducts) => {
@@ -148,8 +191,9 @@ const createOrder = async (req, res) => {
     return res.status(400).json({ message: "No order items" });
   }
 
-  if (!validateShippingAddress(shippingAddress)) {
-    return res.status(400).json({ message: "Shipping address is incomplete" });
+  const shippingValidation = validateShippingAddress(shippingAddress);
+  if (!shippingValidation.ok) {
+    return res.status(400).json({ message: shippingValidation.message });
   }
 
   const requestedQtyByProduct = aggregateQtyByProduct(items);
@@ -199,10 +243,15 @@ const createOrder = async (req, res) => {
   const estimatedDeliveryDays = DEFAULT_ESTIMATED_DELIVERY_DAYS;
   const estimatedDeliveryDate = calculateEstimatedDeliveryDate(estimatedDeliveryDays);
 
+  const normalizedUserEmail = normalizeEmail(req.user?.email);
   const order = await Order.create({
     user: req.user._id,
     items: safeItems,
-    shippingAddress,
+    customerSnapshot: {
+      name: normalizeText(req.user?.name) || shippingValidation.value.fullName,
+      email: EMAIL_PATTERN.test(normalizedUserEmail) ? normalizedUserEmail : "",
+    },
+    shippingAddress: shippingValidation.value,
     paymentMethod: paymentMethod || "Cash on Delivery",
     totalPrice,
     status: "Pending",
@@ -247,7 +296,8 @@ const updateOrderStatus = async (req, res) => {
   }
 
   if (order.status === status) {
-    return res.status(200).json(order);
+    const hydratedOrder = await hydrateAdminOrder(order);
+    return res.status(200).json(hydratedOrder);
   }
 
   if (TERMINAL_STATUSES.has(order.status)) {
@@ -294,6 +344,7 @@ const updateOrderStatus = async (req, res) => {
 
   order.status = status;
   const updatedOrder = await order.save();
+  await hydrateAdminOrder(updatedOrder);
 
   return res.status(200).json(updatedOrder);
 };
@@ -321,6 +372,7 @@ const updateDeliveryEstimate = async (req, res) => {
   order.estimatedDeliveryDate = calculateEstimatedDeliveryDate(deliveryDays, order.createdAt || new Date());
 
   const updatedOrder = await order.save();
+  await hydrateAdminOrder(updatedOrder);
 
   return res.status(200).json(updatedOrder);
 };

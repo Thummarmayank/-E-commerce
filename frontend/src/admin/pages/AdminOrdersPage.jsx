@@ -91,8 +91,8 @@ function AdminOrdersPage() {
     const rawValue = deliveryDrafts[order._id];
     const days = Math.floor(Number(rawValue));
 
-    if (!Number.isInteger(days) || days < 1 || days > 30) {
-      setError("Delivery duration must be between 1 and 30 days.");
+    if (!Number.isInteger(days) || days < 1 || days > 15) {
+      setError("Delivery duration must be between 1 and 15 days.");
       return;
     }
 
@@ -134,13 +134,15 @@ function AdminOrdersPage() {
             const isFinal = FINAL_STATUSES.has(order.status);
             const options = STATUS_FLOW[order.status] || [order.status];
             const requestType = order.customerRequest?.type || "none";
+            const customerName = order.user?.name || order.customerSnapshot?.name || "Unknown";
+            const customerEmail = order.user?.email || order.customerSnapshot?.email || "no email";
 
             return (
               <article key={order._id} className="admin-order-card">
                 <div className="admin-order-main">
                   <p className="order-id">Order ID: {order._id}</p>
                   <p>
-                    Customer: <strong>{order.user?.name || "Unknown"}</strong> ({order.user?.email || "no email"})
+                    Customer: <strong>{customerName}</strong> ({customerEmail})
                   </p>
                   <p>{new Date(order.createdAt).toLocaleString()}</p>
                   <p>
@@ -182,7 +184,7 @@ function AdminOrdersPage() {
                       <input
                         type="number"
                         min="1"
-                        max="30"
+                        max="15"
                         value={deliveryDrafts[order._id] ?? ""}
                         onChange={(event) =>
                           setDeliveryDrafts((prev) => ({

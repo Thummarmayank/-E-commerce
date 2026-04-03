@@ -19,6 +19,11 @@ function AuthProvider({ children }) {
     }
   }, [user]);
 
+  const requestRegistrationOtp = async (payload) => {
+    const { data } = await api.post("/auth/register/request-otp", payload);
+    return data;
+  };
+
   const register = async (payload) => {
     const { data } = await api.post("/auth/register", payload);
     setUser(data);
@@ -40,7 +45,7 @@ function AuthProvider({ children }) {
   const logout = () => setUser(null);
 
   const value = useMemo(
-    () => ({ user, register, login, adminLogin, logout }),
+    () => ({ user, requestRegistrationOtp, register, login, adminLogin, logout }),
     [user]
   );
 

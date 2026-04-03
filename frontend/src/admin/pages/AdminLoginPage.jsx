@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
+import { isValidEmail, normalizeEmail } from "../../utils/validation";
 
 function AdminLoginPage() {
   const [formData, setFormData] = useState({ email: "", password: "" });
@@ -22,10 +23,17 @@ function AdminLoginPage() {
   const handleSubmit = async (event) => {
     event.preventDefault();
     setError("");
+
+    const normalizedEmail = normalizeEmail(formData.email);
+    if (!isValidEmail(normalizedEmail)) {
+      setError("Enter a valid email address.");
+      return;
+    }
+
     setLoading(true);
 
     try {
-      await adminLogin(formData);
+      await adminLogin({ ...formData, email: normalizedEmail });
       navigate("/admin", { replace: true });
     } catch (err) {
       logout();

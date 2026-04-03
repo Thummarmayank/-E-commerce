@@ -3,6 +3,14 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { useCart } from "../../context/CartContext";
 import api from "../../services/api";
+import {
+  isValidFullName,
+  isValidPhoneNumber,
+  isValidPlace,
+  isValidPostalCode,
+  normalizePhoneNumber,
+  normalizeText,
+} from "../../utils/validation";
 
 function CheckoutPage() {
   const { user } = useAuth();
@@ -19,6 +27,7 @@ function CheckoutPage() {
     city: "",
     postalCode: "",
     country: "",
+    phoneNumber: "",
   });
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
@@ -26,6 +35,43 @@ function CheckoutPage() {
 
   const handleChange = (event) => {
     setFormData((prev) => ({ ...prev, [event.target.name]: event.target.value }));
+  };
+
+  const buildValidatedShippingAddress = () => {
+    const normalized = {
+      fullName: normalizeText(formData.fullName),
+      address: normalizeText(formData.address),
+      city: normalizeText(formData.city),
+      postalCode: normalizeText(formData.postalCode),
+      country: normalizeText(formData.country),
+      phoneNumber: normalizePhoneNumber(formData.phoneNumber),
+    };
+
+    if (!isValidFullName(normalized.fullName)) {
+      return { ok: false, message: "Enter a valid full name." };
+    }
+
+    if (normalized.address.length < 5) {
+      return { ok: false, message: "Enter a valid address." };
+    }
+
+    if (!isValidPlace(normalized.city)) {
+      return { ok: false, message: "Enter a valid city name." };
+    }
+
+    if (!isValidPostalCode(normalized.postalCode)) {
+      return { ok: false, message: "Enter a valid PIN / postal code." };
+    }
+
+    if (!isValidPlace(normalized.country)) {
+      return { ok: false, message: "Enter a valid country name." };
+    }
+
+    if (!isValidPhoneNumber(normalized.phoneNumber)) {
+      return { ok: false, message: "Enter a valid phone number." };
+    }
+
+    return { ok: true, value: normalized };
   };
 
   const handleSubmit = async (event) => {
@@ -46,6 +92,12 @@ function CheckoutPage() {
       return;
     }
 
+    const shippingValidation = buildValidatedShippingAddress();
+    if (!shippingValidation.ok) {
+      setError(shippingValidation.message);
+      return;
+    }
+
     setLoading(true);
     setError("");
     setSuccess("");
@@ -55,7 +107,7 @@ function CheckoutPage() {
         "/orders",
         {
           items,
-          shippingAddress: formData,
+          shippingAddress: shippingValidation.value,
           paymentMethod: "Cash on Delivery",
           totalPrice: total,
         },
@@ -107,18 +159,18 @@ function CheckoutPage() {
           <div className="shipping-form-grid">
             <label>
               Full Name
-              <input type="text" name="fullName" required value={formData.fullName} onChange={handleChange} />
+              <input type="text" name="fullName" required value={formData.fullName} onChange={handleChange} minLength="2" />
             </label>
             <label>
               Address
-              <input type="text" name="address" required value={formData.address} onChange={handleChange} />
+              <input type="text" name="address" required value={formData.address} onChange={handleChange} minLength="5" />
             </label>
             <label>
               City
               <input type="text" name="city" required value={formData.city} onChange={handleChange} />
             </label>
             <label>
-              Postal Code
+              PIN / Postal Code
               <input
                 type="text"
                 name="postalCode"
@@ -130,6 +182,17 @@ function CheckoutPage() {
             <label>
               Country
               <input type="text" name="country" required value={formData.country} onChange={handleChange} />
+            </label>
+            <label>
+              Phone Number
+              <input
+                type="tel"
+                name="phoneNumber"
+                required
+                value={formData.phoneNumber}
+                onChange={handleChange}
+                placeholder="Enter phone number"
+              />
             </label>
           </div>
 
