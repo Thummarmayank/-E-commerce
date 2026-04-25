@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import api from "../../services/api";
 import { useAuth } from "../../context/AuthContext";
+import { formatCurrency } from "../../utils/currency";
 
 const INITIAL_FORM = {
   title: "",
@@ -153,7 +154,7 @@ function AdminPage() {
           </label>
 
           <label>
-            Price
+            Price (INR)
             <input
               type="number"
               min="0"
@@ -238,7 +239,7 @@ function AdminPage() {
                   <div>
                     <h3>{product.title}</h3>
                     <p>
-                      {product.category} | ${product.price.toFixed(2)} | Stock: {product.countInStock}
+                      {product.category} | {formatCurrency(product.price)} | Stock: {product.countInStock}
                     </p>
                   </div>
                   <div className="admin-item-actions">

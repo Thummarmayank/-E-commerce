@@ -11,15 +11,15 @@ import {
   normalizePhoneNumber,
   normalizeText,
 } from "../../utils/validation";
+import { formatCurrency } from "../../utils/currency";
+import { calculateOrderSummary, TAX_RATE } from "../../utils/pricing";
 
 function CheckoutPage() {
   const { user } = useAuth();
   const { items, subtotal, clearCart } = useCart();
   const navigate = useNavigate();
 
-  const shipping = subtotal >= 100 ? 0 : 8;
-  const tax = subtotal * 0.08;
-  const total = subtotal + shipping + tax;
+  const { shipping, tax, total } = calculateOrderSummary(subtotal);
 
   const [formData, setFormData] = useState({
     fullName: user?.name || "",
@@ -211,19 +211,19 @@ function CheckoutPage() {
         </p>
         <p>
           <span>Subtotal</span>
-          <strong>${subtotal.toFixed(2)}</strong>
+          <strong>{formatCurrency(subtotal)}</strong>
         </p>
         <p>
           <span>Shipping</span>
-          <strong>{shipping === 0 ? "Free" : `$${shipping.toFixed(2)}`}</strong>
+          <strong>{shipping === 0 ? "Free" : formatCurrency(shipping)}</strong>
         </p>
         <p>
-          <span>Tax</span>
-          <strong>${tax.toFixed(2)}</strong>
+          <span>Tax ({Math.round(TAX_RATE * 100)}%)</span>
+          <strong>{formatCurrency(tax)}</strong>
         </p>
         <p className="summary-total">
           <span>Total</span>
-          <strong>${total.toFixed(2)}</strong>
+          <strong>{formatCurrency(total)}</strong>
         </p>
         <p className="payment-method-pill">Payment method: Cash on Delivery</p>
         <p className="status-text">Estimated delivery: around 5 days (admin can update this later).</p>

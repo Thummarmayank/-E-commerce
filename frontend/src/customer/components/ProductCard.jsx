@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import { formatCurrency } from "../../utils/currency";
 
 function ProductCard({ product, inCartQty = 0, onAddToCart, isAdmin = false }) {
   const [justAdded, setJustAdded] = useState(false);
@@ -43,7 +44,7 @@ function ProductCard({ product, inCartQty = 0, onAddToCart, isAdmin = false }) {
         {inCartQty > 0 && !isAdmin && <p className="status-text">In your cart: {inCartQty}</p>}
         {isAdmin && <p className="status-text">Admin view only: ordering is disabled.</p>}
         <div className="product-footer">
-          <span className="price">${product.price.toFixed(2)}</span>
+          <span className="price">{formatCurrency(product.price)}</span>
         </div>
         <div className="product-actions">
           <Link className="button-link secondary" to={`/product/${product._id}`}>

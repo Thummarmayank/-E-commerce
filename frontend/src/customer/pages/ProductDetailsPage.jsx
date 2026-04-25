@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import api from "../../services/api";
 import { useCart } from "../../context/CartContext";
 import { useAuth } from "../../context/AuthContext";
+import { formatCurrency } from "../../utils/currency";
 
 function ProductDetailsPage() {
   const { id } = useParams();
@@ -86,7 +87,7 @@ function ProductDetailsPage() {
         <p className="product-category">{product.category}</p>
         <h1>{product.title}</h1>
         <p>{product.description}</p>
-        <p className="price">${product.price.toFixed(2)}</p>
+        <p className="price">{formatCurrency(product.price)}</p>
         <p className={totalStock > 0 ? "success" : "error"}>
           {totalStock > 0 ? `Total stock: ${totalStock}` : "Out of stock"}
         </p>

@@ -10,7 +10,7 @@ const sampleProducts = [
   {
     title: "Classic White Sneakers",
     description: "Everyday low-top sneakers with cushioned sole.",
-    price: 59.99,
+    price: 2999,
     category: "Footwear",
     image:
       "https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=900&q=80",
@@ -19,7 +19,7 @@ const sampleProducts = [
   {
     title: "Minimal Leather Wallet",
     description: "Slim genuine leather wallet with card and cash pockets.",
-    price: 24.5,
+    price: 899,
     category: "Accessories",
     image:
       "https://images.unsplash.com/photo-1627123424574-724758594e93?auto=format&fit=crop&w=900&q=80",
@@ -28,7 +28,7 @@ const sampleProducts = [
   {
     title: "Wireless Headphones",
     description: "Over-ear Bluetooth headphones with 30-hour battery life.",
-    price: 89,
+    price: 5499,
     category: "Electronics",
     image:
       "https://images.unsplash.com/photo-1518444065439-e933c06ce9cd?auto=format&fit=crop&w=900&q=80",
@@ -37,7 +37,7 @@ const sampleProducts = [
   {
     title: "Cotton Hoodie",
     description: "Soft brushed fleece hoodie for all-day comfort.",
-    price: 39,
+    price: 1499,
     category: "Apparel",
     image:
       "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=900&q=80",

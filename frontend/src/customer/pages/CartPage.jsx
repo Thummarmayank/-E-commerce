@@ -1,18 +1,17 @@
 import { Link } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { useCart } from "../../context/CartContext";
+import { formatCurrency } from "../../utils/currency";
+import { calculateOrderSummary, FREE_SHIPPING_THRESHOLD, TAX_RATE } from "../../utils/pricing";
 
 function CartPage() {
   const { user } = useAuth();
   const { items, removeFromCart, updateQty, subtotal } = useCart();
 
-  const freeShippingThreshold = 100;
-  const shipping = subtotal >= freeShippingThreshold ? 0 : 8;
-  const tax = subtotal * 0.08;
-  const total = subtotal + shipping + tax;
+  const { shipping, tax, total } = calculateOrderSummary(subtotal);
   const totalItems = items.reduce((acc, item) => acc + item.qty, 0);
-  const amountToFreeShipping = Math.max(freeShippingThreshold - subtotal, 0);
-  const progress = Math.min((subtotal / freeShippingThreshold) * 100, 100);
+  const amountToFreeShipping = Math.max(FREE_SHIPPING_THRESHOLD - subtotal, 0);
+  const progress = Math.min((subtotal / FREE_SHIPPING_THRESHOLD) * 100, 100);
 
   if (items.length === 0) {
     return (
@@ -33,14 +32,14 @@ function CartPage() {
           <article className="shipping-progress-card">
             <div className="shipping-progress-header">
               <p>Free shipping progress</p>
-              <strong>{amountToFreeShipping > 0 ? `$${amountToFreeShipping.toFixed(2)} to go` : "Unlocked"}</strong>
+              <strong>{amountToFreeShipping > 0 ? `${formatCurrency(amountToFreeShipping)} to go` : "Unlocked"}</strong>
             </div>
             <div className="shipping-progress-track" role="progressbar" aria-valuenow={Math.round(progress)}>
               <div className="shipping-progress-fill" style={{ width: `${progress}%` }} />
             </div>
             <p className="status-text">
               {amountToFreeShipping > 0
-                ? "Add one more item to skip shipping fees."
+                ? "Shop a little more to unlock free delivery across your city."
                 : "Great choice. Your order qualifies for free shipping."}
             </p>
           </article>
@@ -54,7 +53,7 @@ function CartPage() {
                 <img src={item.image} alt={item.title} />
                 <div className="cart-item-info">
                   <h3>{item.title}</h3>
-                  <p>${item.price.toFixed(2)}</p>
+                  <p>{formatCurrency(item.price)}</p>
                   {stockLimit !== null && stockLimit > 0 && <p className="status-text">In stock: {stockLimit}</p>}
                 </div>
                 <div className="qty-stepper cart-stepper">
@@ -89,19 +88,19 @@ function CartPage() {
           </p>
           <p>
             <span>Subtotal</span>
-            <strong>${subtotal.toFixed(2)}</strong>
+            <strong>{formatCurrency(subtotal)}</strong>
           </p>
           <p>
             <span>Shipping</span>
-            <strong>{shipping === 0 ? "Free" : `$${shipping.toFixed(2)}`}</strong>
+            <strong>{shipping === 0 ? "Free" : formatCurrency(shipping)}</strong>
           </p>
           <p>
-            <span>Tax (8%)</span>
-            <strong>${tax.toFixed(2)}</strong>
+            <span>Tax ({Math.round(TAX_RATE * 100)}%)</span>
+            <strong>{formatCurrency(tax)}</strong>
           </p>
           <p className="summary-total">
             <span>Total</span>
-            <strong>${total.toFixed(2)}</strong>
+            <strong>{formatCurrency(total)}</strong>
           </p>
 
           {user ? (

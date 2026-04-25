@@ -3,6 +3,8 @@ import ProductCard from "../components/ProductCard";
 import { useCart } from "../../context/CartContext";
 import { useAuth } from "../../context/AuthContext";
 import api from "../../services/api";
+import { formatCurrency, formatCurrencyRange } from "../../utils/currency";
+import { FREE_SHIPPING_THRESHOLD, SHIPPING_FEE } from "../../utils/pricing";
 
 const DEFAULT_FILTERS = {
   keyword: "",
@@ -105,9 +107,7 @@ function HomePage() {
     }
 
     if (filters.minPrice || filters.maxPrice) {
-      const minText = filters.minPrice || "0";
-      const maxText = filters.maxPrice || "any";
-      chips.push({ id: "price", label: `Price: $${minText} - $${maxText}` });
+      chips.push({ id: "price", label: `Price: ${formatCurrencyRange(filters.minPrice, filters.maxPrice)}` });
     }
 
     return chips;
@@ -164,16 +164,49 @@ function HomePage() {
   return (
     <section className="home-page">
       <div className="hero-card">
-        <p className="eyebrow">Spring 2026 Collection</p>
-        <h1>Shop smarter with faster product discovery</h1>
+        <p className="eyebrow">Daily essentials, delivered faster</p>
+        <h1>Shop everyday picks with INR pricing, COD comfort, and quick local delivery</h1>
         <p>
-          Search by keyword, filter by category and price, then sort products your way.
+          Explore fashion, accessories, and electronics with transparent rupee pricing, doorstep-friendly checkout, and dispatch updates made for Indian shoppers.
         </p>
+        <div className="hero-chip-row">
+          <span className="hero-chip">Cash on Delivery available</span>
+          <span className="hero-chip">Shipping from {formatCurrency(SHIPPING_FEE)}</span>
+          <span className="hero-chip">Free delivery above {formatCurrency(FREE_SHIPPING_THRESHOLD)}</span>
+        </div>
         <div className="hero-cta-row">
           <button type="button" onClick={scrollToProducts}>
             Explore products
           </button>
-          <p className="hero-stat">{productsData.total || "40+"} curated picks this week</p>
+          <p className="hero-stat">{productsData.total || "40+"} curated picks ready to ship this week</p>
+        </div>
+      </div>
+
+      <div className="trust-grid">
+        <article className="trust-card">
+          <p className="trust-kicker">Fast Dispatch</p>
+          <h3>Local-friendly delivery promises</h3>
+          <p>Clear ETAs, quick processing, and shipping updates that make checkout feel dependable.</p>
+        </article>
+        <article className="trust-card">
+          <p className="trust-kicker">Payment Confidence</p>
+          <h3>Built for familiar Indian checkout habits</h3>
+          <p>Rupee totals stay visible from browse to order summary, with COD highlighted for convenience.</p>
+        </article>
+        <article className="trust-card">
+          <p className="trust-kicker">Smart Discovery</p>
+          <h3>Filters that help shoppers decide faster</h3>
+          <p>Browse by category, compare price ranges, and find the right product without endless scrolling.</p>
+        </article>
+      </div>
+
+      <div className="market-strip">
+        <p className="market-strip-title">Why shoppers stay with Nova Mart</p>
+        <div className="market-strip-pills">
+          <span>Transparent rupee pricing</span>
+          <span>No hidden fee surprises</span>
+          <span>PIN-code ready checkout</span>
+          <span>Clean, mobile-friendly shopping</span>
         </div>
       </div>
 
@@ -221,7 +254,7 @@ function HomePage() {
           </label>
 
           <label>
-            Min price
+            Min price (INR)
             <input
               type="number"
               min="0"
@@ -232,13 +265,13 @@ function HomePage() {
           </label>
 
           <label>
-            Max price
+            Max price (INR)
             <input
               type="number"
               min="0"
               value={maxPriceInput}
               onChange={(event) => setMaxPriceInput(event.target.value)}
-              placeholder="250"
+              placeholder="5000"
             />
           </label>
 
