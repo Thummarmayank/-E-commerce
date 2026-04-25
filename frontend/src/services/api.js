@@ -1,16 +1,9 @@
 import axios from "axios";
 
-const normalizeBaseUrl = (value = "") =>
-  value
-    .trim()
-    .replace(/^(https?:\/\/)-/, "$1")
-    .replace(/\/$/, "");
-
-const configuredBaseUrl = normalizeBaseUrl(import.meta.env.VITE_API_BASE_URL);
-const defaultBaseUrl = import.meta.env.DEV ? "/api" : "http://localhost:5000/api";
-
 const api = axios.create({
-  baseURL: configuredBaseUrl || defaultBaseUrl,
+  // Use the same-origin `/api` path in both local dev and production.
+  // Vite proxies it locally and Netlify rewrites it during deploy builds.
+  baseURL: "/api",
 });
 
 export default api;

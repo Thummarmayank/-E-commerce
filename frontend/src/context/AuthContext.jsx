@@ -1,11 +1,16 @@
-import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import api from "../services/api";
 
 const AuthContext = createContext(null);
 
 const loadUser = () => {
-  const saved = localStorage.getItem("mern_shop_user");
-  return saved ? JSON.parse(saved) : null;
+  try {
+    const saved = localStorage.getItem("mern_shop_user");
+    return saved ? JSON.parse(saved) : null;
+  } catch (_error) {
+    localStorage.removeItem("mern_shop_user");
+    return null;
+  }
 };
 
 function AuthProvider({ children }) {
@@ -18,11 +23,6 @@ function AuthProvider({ children }) {
       localStorage.removeItem("mern_shop_user");
     }
   }, [user]);
-
-  const requestRegistrationOtp = async (payload) => {
-    const { data } = await api.post("/auth/register/request-otp", payload);
-    return data;
-  };
 
   const register = async (payload) => {
     const { data } = await api.post("/auth/register", payload);
@@ -42,11 +42,48 @@ function AuthProvider({ children }) {
     return data;
   };
 
+  const deliveryRegister = async (payload) => {
+    const { data } = await api.post("/auth/delivery/register", payload);
+    setUser(data);
+    return data;
+  };
+
+  const deliveryLogin = async (payload) => {
+    const { data } = await api.post("/auth/delivery/login", payload);
+    setUser(data);
+    return data;
+  };
+
+  const refreshUser = useCallback(async () => {
+    if (!user?.token) {
+      return null;
+    }
+
+    const { data } = await api.get("/auth/me", {
+      headers: {
+        Authorization: `Bearer ${user.token}`,
+      },
+    });
+
+    const nextUser = { ...data, token: user.token };
+    setUser(nextUser);
+    return nextUser;
+  }, [user?.token]);
+
   const logout = () => setUser(null);
 
   const value = useMemo(
-    () => ({ user, requestRegistrationOtp, register, login, adminLogin, logout }),
-    [user]
+    () => ({
+      adminLogin,
+      deliveryLogin,
+      deliveryRegister,
+      login,
+      logout,
+      refreshUser,
+      register,
+      user,
+    }),
+    [refreshUser, user]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

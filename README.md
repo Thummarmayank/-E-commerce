@@ -4,7 +4,7 @@ A full-stack e-commerce starter project with:
 - Frontend: React + Vite
 - Backend: Node.js + Express
 - Database: MongoDB + Mongoose
-- Auth: JWT-based user authentication with email OTP registration
+- Auth: JWT-based user authentication for customers, admins, and delivery partners
 
 ## Project Structure
 
@@ -13,19 +13,19 @@ A full-stack e-commerce starter project with:
 
 ## Features
 
-- User registration with email verification code
+- Direct customer registration without OTP
 - Dedicated admin login endpoint
+- Delivery partner registration and login
 - Product listing from MongoDB
 - Add to cart and quantity updates
 - Checkout with shipping address
 - Order creation for logged-in users
-- Admin product and order management UI
+- Admin product, order, and delivery partner management UI
 
 ## 1) Prerequisites
 
 - Node.js 18+
 - MongoDB running locally (or a cloud URI)
-- Resend API key for sending verification emails on free Render
 
 ## 2) Setup
 
@@ -42,28 +42,16 @@ npm install --prefix frontend
 
 ## 3) Environment Variables
 
-Create `backend/.env` from `backend/.env.example`:
+Create `backend/.env` from `backend/.env.example`.
 
 ```bash
 PORT=5000
 MONGODB_URI=mongodb://127.0.0.1:27017/ecommerce_db
 JWT_SECRET=replace_with_long_random_secret
 FRONTEND_URLS=http://localhost:5173,http://localhost:5174
-RESEND_API_KEY=re_xxxxxxxxx
-MAIL_FROM=onboarding@resend.dev
-MAIL_FROM_NAME=Nova Mart
 ```
 
-Create `frontend/.env` from `frontend/.env.example`:
-
-```bash
-VITE_API_BASE_URL=http://localhost:5000/api
-```
-
-For production deploys, use these templates:
-
-- `backend/.env.production.example`
-- `frontend/.env.production.example`
+Local frontend development does not need a custom API URL. The Vite dev server proxies `/api` requests to the backend automatically.
 
 ## 4) Seed Products
 
@@ -97,18 +85,16 @@ npm run frontend
 ## Registration Flow
 
 1. Enter name, email, phone number and password.
-2. Click `Send Verification Code`.
-3. Enter the 6-digit code received by email.
-4. Click `Verify Code & Create Account`.
-
-If email delivery is not configured in local development, the backend logs the verification code to the server console instead of sending an email.
+2. Click `Create Account`.
+3. The app signs the user in immediately after registration.
 
 ## API Endpoints
 
-- `POST /api/auth/register/request-otp`
 - `POST /api/auth/register`
 - `POST /api/auth/login`
 - `POST /api/auth/admin/login`
+- `POST /api/auth/delivery/register`
+- `POST /api/auth/delivery/login`
 - `GET /api/auth/me` (Bearer token)
 - `GET /api/products`
 - `GET /api/products/:id`
@@ -121,13 +107,13 @@ If email delivery is not configured in local development, the backend logs the v
 - Cart state is stored in browser localStorage.
 - Checkout currently uses `Cash on Delivery` placeholder payment method.
 - Use `FRONTEND_URLS` to allow more than one frontend origin (for example customer + admin app URLs).
-- `MAIL_FROM=onboarding@resend.dev` is good for quick testing. To send to recipients other than the email address on your Resend account, verify your own domain in Resend and change `MAIL_FROM` to that domain.
+- Netlify production builds now fail fast if the backend API URL is missing, instead of silently falling back to `localhost`.
 
 ## Deploy
 
 ### Frontend on Netlify
 
-This repo includes a root `netlify.toml` configured for the `frontend/` Vite app. Netlify supports single-page app rewrites with a `200` rewrite to `index.html`, which is included here for React Router compatibility.
+This repo includes a root `netlify.toml` configured for the `frontend/` Vite app. The frontend always calls `/api`, and the build writes a `_redirects` file that proxies `/api/*` to your backend and rewrites all other paths to `index.html`.
 
 1. Push the project to GitHub.
 2. In Netlify, import the repository.
@@ -135,10 +121,12 @@ This repo includes a root `netlify.toml` configured for the `frontend/` Vite app
 4. In Netlify environment variables, add:
 
 ```bash
-VITE_API_BASE_URL=https://your-render-service.onrender.com/api
+NETLIFY_API_PROXY_TARGET=https://your-render-service.onrender.com/api
 ```
 
-5. Deploy the site.
+`VITE_API_BASE_URL` is also supported as a legacy fallback, but `NETLIFY_API_PROXY_TARGET` is preferred because it keeps the browser on the same origin.
+
+5. Deploy or redeploy the site.
 
 ### Backend on Render
 
@@ -152,9 +140,6 @@ This repo includes a root `render.yaml` blueprint configured for the `backend/` 
 MONGODB_URI=your_mongodb_connection_string
 FRONTEND_URLS=https://your-site-name.netlify.app
 JWT_SECRET=your_strong_random_secret
-RESEND_API_KEY=re_xxxxxxxxx
-MAIL_FROM=onboarding@resend.dev
-MAIL_FROM_NAME=Nova Mart
 ```
 
 4. Deploy the API and confirm the health endpoint works:
@@ -168,6 +153,6 @@ https://your-render-service.onrender.com/api/health
 After Render gives you the backend URL:
 
 1. Copy the Render URL ending in `/api`
-2. Put it into Netlify as `VITE_API_BASE_URL`
+2. Put it into Netlify as `NETLIFY_API_PROXY_TARGET`
 3. Redeploy the Netlify site
 4. Add the final Netlify URL to Render `FRONTEND_URLS`

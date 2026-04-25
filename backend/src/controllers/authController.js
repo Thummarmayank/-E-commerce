@@ -1,22 +1,19 @@
-import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
-import PendingRegistration from "../models/PendingRegistration.js";
 import User from "../models/User.js";
-import { sendRegistrationOtpEmail } from "../utils/sendRegistrationOtpEmail.js";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PERSON_NAME_PATTERN = /^[A-Za-z][A-Za-z\s.'-]{1,59}$/;
 const PHONE_NUMBER_PATTERN = /^\+?[1-9]\d{9,14}$/;
-const OTP_PATTERN = /^\d{6}$/;
-const OTP_TTL_MS = 10 * 60 * 1000;
-const OTP_RESEND_COOLDOWN_MS = 60 * 1000;
-const MAX_OTP_ATTEMPTS = 5;
-
+const ADDRESS_PATTERN = /^[A-Za-z0-9][A-Za-z0-9\s,./'#-]{4,119}$/;
+const PLACE_PATTERN = /^[A-Za-z][A-Za-z\s.'-]{1,49}$/;
+const POSTAL_CODE_PATTERN = /^[A-Za-z0-9][A-Za-z0-9\s-]{3,9}$/;
+const VEHICLE_NUMBER_PATTERN = /^[A-Za-z0-9][A-Za-z0-9\s-]{3,19}$/;
 const getJwtSecret = () => process.env.JWT_SECRET || "dev_jwt_secret_change_me";
 const normalizeEmail = (email = "") => email.trim().toLowerCase();
 const normalizeName = (name = "") => name.trim().replace(/\s+/g, " ");
 const normalizePhoneNumber = (value = "") => value.trim().replace(/[\s()-]/g, "");
-const normalizeOtp = (value = "") => String(value).trim();
+const normalizeAddress = (value = "") => value.trim().replace(/\s+/g, " ");
+const normalizeVehicleNumber = (value = "") => value.trim().toUpperCase().replace(/\s+/g, " ");
 
 const generateToken = (id) => jwt.sign({ id }, getJwtSecret(), { expiresIn: "7d" });
 
@@ -26,6 +23,7 @@ const buildAuthResponse = (user) => ({
   email: user.email,
   phoneNumber: user.phoneNumber || "",
   role: user.role,
+  deliveryProfile: user.deliveryProfile || null,
   token: generateToken(user._id),
 });
 
@@ -34,10 +32,9 @@ const getRegistrationPayload = (body = {}) => ({
   email: normalizeEmail(body.email),
   phoneNumber: normalizePhoneNumber(body.phoneNumber),
   password: String(body.password || ""),
-  otp: normalizeOtp(body.otp),
 });
 
-const validateRegistrationPayload = ({ name, email, phoneNumber, password, otp }, { requireOtp = false } = {}) => {
+const validateRegistrationPayload = ({ name, email, phoneNumber, password }) => {
   if (!name || !email || !phoneNumber || !password) {
     return "Please provide name, email, phone number and password";
   }
@@ -58,8 +55,55 @@ const validateRegistrationPayload = ({ name, email, phoneNumber, password, otp }
     return "Password must be at least 6 characters";
   }
 
-  if (requireOtp && !OTP_PATTERN.test(otp)) {
-    return "Please enter the 6-digit verification code sent to your email";
+  return "";
+};
+
+const getDeliveryPartnerPayload = (body = {}) => ({
+  name: normalizeName(body.name),
+  email: normalizeEmail(body.email),
+  phoneNumber: normalizePhoneNumber(body.phoneNumber),
+  password: String(body.password || ""),
+  addressLine: normalizeAddress(body.addressLine),
+  city: normalizeName(body.city),
+  postalCode: normalizeAddress(body.postalCode),
+  vehicleNumber: normalizeVehicleNumber(body.vehicleNumber),
+});
+
+const validateDeliveryPartnerPayload = ({ name, email, phoneNumber, password, addressLine, city, postalCode, vehicleNumber }) => {
+  if (!name || !email || !phoneNumber || !password || !addressLine || !city || !postalCode || !vehicleNumber) {
+    return "Please provide name, email, phone number, password, address, city, PIN code and vehicle number";
+  }
+
+  if (!PERSON_NAME_PATTERN.test(name)) {
+    return "Please enter a valid full name";
+  }
+
+  if (!EMAIL_PATTERN.test(email)) {
+    return "Please enter a valid email address";
+  }
+
+  if (!PHONE_NUMBER_PATTERN.test(phoneNumber)) {
+    return "Please enter a valid phone number";
+  }
+
+  if (!ADDRESS_PATTERN.test(addressLine)) {
+    return "Please enter a valid address";
+  }
+
+  if (!PLACE_PATTERN.test(city)) {
+    return "Please enter a valid city";
+  }
+
+  if (!POSTAL_CODE_PATTERN.test(postalCode)) {
+    return "Please enter a valid PIN / postal code";
+  }
+
+  if (!VEHICLE_NUMBER_PATTERN.test(vehicleNumber)) {
+    return "Please enter a valid vehicle number";
+  }
+
+  if (password.length < 6) {
+    return "Password must be at least 6 characters";
   }
 
   return "";
@@ -81,7 +125,7 @@ const findExistingUserConflictMessage = async ({ email, phoneNumber }) => {
   return "An account with this phone number already exists";
 };
 
-const requestRegistrationOtp = async (req, res) => {
+const registerUser = async (req, res) => {
   const registration = getRegistrationPayload(req.body);
   const validationMessage = validateRegistrationPayload(registration);
 
@@ -94,89 +138,6 @@ const requestRegistrationOtp = async (req, res) => {
     return res.status(400).json({ message: userConflictMessage });
   }
 
-  const pendingWithPhone = await PendingRegistration.findOne({ phoneNumber: registration.phoneNumber });
-  if (pendingWithPhone && pendingWithPhone.email !== registration.email) {
-    return res.status(400).json({ message: "This phone number is already being used for another pending registration" });
-  }
-
-  const existingPending = await PendingRegistration.findOne({ email: registration.email });
-  if (existingPending) {
-    const millisecondsSinceLastSend = Date.now() - existingPending.lastSentAt.getTime();
-    if (millisecondsSinceLastSend < OTP_RESEND_COOLDOWN_MS) {
-      const waitSeconds = Math.max(1, Math.ceil((OTP_RESEND_COOLDOWN_MS - millisecondsSinceLastSend) / 1000));
-      return res.status(429).json({ message: `Please wait ${waitSeconds} seconds before requesting another verification code` });
-    }
-  }
-
-  const otp = String(Math.floor(100000 + Math.random() * 900000));
-  const otpHash = await bcrypt.hash(otp, 10);
-  const sendResult = await sendRegistrationOtpEmail({
-    email: registration.email,
-    name: registration.name,
-    otp,
-  });
-
-  const pendingRegistration = existingPending || new PendingRegistration({ email: registration.email, phoneNumber: registration.phoneNumber });
-  pendingRegistration.name = registration.name;
-  pendingRegistration.email = registration.email;
-  pendingRegistration.phoneNumber = registration.phoneNumber;
-  pendingRegistration.otpHash = otpHash;
-  pendingRegistration.lastSentAt = new Date();
-  pendingRegistration.expiresAt = new Date(Date.now() + OTP_TTL_MS);
-  pendingRegistration.attemptCount = 0;
-  await pendingRegistration.save();
-
-  return res.status(200).json({
-    message: sendResult.message,
-    expiresInMinutes: Math.round(OTP_TTL_MS / 60000),
-  });
-};
-
-const registerUser = async (req, res) => {
-  const registration = getRegistrationPayload(req.body);
-  const validationMessage = validateRegistrationPayload(registration, { requireOtp: true });
-
-  if (validationMessage) {
-    return res.status(400).json({ message: validationMessage });
-  }
-
-  const userConflictMessage = await findExistingUserConflictMessage(registration);
-  if (userConflictMessage) {
-    return res.status(400).json({ message: userConflictMessage });
-  }
-
-  const pendingRegistration = await PendingRegistration.findOne({ email: registration.email });
-  if (!pendingRegistration) {
-    return res.status(400).json({ message: "Request a new verification code before creating your account" });
-  }
-
-  if (pendingRegistration.phoneNumber !== registration.phoneNumber || pendingRegistration.name !== registration.name) {
-    return res.status(400).json({ message: "Your registration details changed. Request a fresh verification code and try again" });
-  }
-
-  if (pendingRegistration.expiresAt.getTime() < Date.now()) {
-    await pendingRegistration.deleteOne();
-    return res.status(400).json({ message: "This verification code has expired. Request a new one" });
-  }
-
-  if (pendingRegistration.attemptCount >= MAX_OTP_ATTEMPTS) {
-    await pendingRegistration.deleteOne();
-    return res.status(400).json({ message: "Too many invalid verification code attempts. Request a new one" });
-  }
-
-  const isOtpValid = await bcrypt.compare(registration.otp, pendingRegistration.otpHash);
-  if (!isOtpValid) {
-    pendingRegistration.attemptCount += 1;
-
-    if (pendingRegistration.attemptCount >= MAX_OTP_ATTEMPTS) {
-      await pendingRegistration.deleteOne();
-      return res.status(400).json({ message: "Too many invalid verification code attempts. Request a new one" });
-    }
-
-    await pendingRegistration.save();
-    return res.status(400).json({ message: "Invalid verification code. Please try again" });
-  }
-
   const user = await User.create({
     name: registration.name,
     email: registration.email,
@@ -184,7 +145,6 @@ const registerUser = async (req, res) => {
     password: registration.password,
   });
 
-  await pendingRegistration.deleteOne();
   return res.status(201).json(buildAuthResponse(user));
 };
 
@@ -204,6 +164,10 @@ const loginUser = async (req, res) => {
 
   if (!user || !(await user.matchPassword(password))) {
     return res.status(401).json({ message: "Invalid email or password" });
+  }
+
+  if (user.role === "delivery_partner") {
+    return res.status(403).json({ message: "Delivery partners should sign in from the delivery app." });
   }
 
   return res.status(200).json(buildAuthResponse(user));
@@ -234,6 +198,70 @@ const loginAdminUser = async (req, res) => {
   return res.status(200).json(buildAuthResponse(user));
 };
 
+const registerDeliveryPartner = async (req, res) => {
+  const payload = getDeliveryPartnerPayload(req.body);
+  const validationMessage = validateDeliveryPartnerPayload(payload);
+
+  if (validationMessage) {
+    return res.status(400).json({ message: validationMessage });
+  }
+
+  const conflictMessage = await findExistingUserConflictMessage(payload);
+  if (conflictMessage) {
+    return res.status(400).json({ message: conflictMessage });
+  }
+
+  const deliveryPartner = await User.create({
+    name: payload.name,
+    email: payload.email,
+    phoneNumber: payload.phoneNumber,
+    password: payload.password,
+    role: "delivery_partner",
+    deliveryProfile: {
+      approvalStatus: "pending",
+      addressLine: payload.addressLine,
+      city: payload.city,
+      postalCode: payload.postalCode,
+      vehicleNumber: payload.vehicleNumber,
+      reviewedAt: null,
+    },
+  });
+
+  return res.status(201).json(buildAuthResponse(deliveryPartner));
+};
+
+const loginDeliveryPartner = async (req, res) => {
+  const { email, password } = req.body;
+  const normalizedEmail = normalizeEmail(email);
+
+  if (!normalizedEmail || !password) {
+    return res.status(400).json({ message: "Please provide email and password" });
+  }
+
+  if (!EMAIL_PATTERN.test(normalizedEmail)) {
+    return res.status(400).json({ message: "Please enter a valid email address" });
+  }
+
+  const user = await User.findOne({ email: normalizedEmail });
+
+  if (!user || !(await user.matchPassword(password))) {
+    return res.status(401).json({ message: "Invalid email or password" });
+  }
+
+  if (user.role !== "delivery_partner") {
+    return res.status(403).json({ message: "This account is not registered as a delivery partner" });
+  }
+
+  return res.status(200).json(buildAuthResponse(user));
+};
+
 const getProfile = async (req, res) => res.status(200).json(req.user);
 
-export { requestRegistrationOtp, registerUser, loginUser, loginAdminUser, getProfile };
+export {
+  getProfile,
+  loginAdminUser,
+  loginDeliveryPartner,
+  loginUser,
+  registerDeliveryPartner,
+  registerUser,
+};
