@@ -50,6 +50,79 @@ const customerRequestSchema = new mongoose.Schema(
   { _id: false }
 );
 
+const deliveryPartnerSnapshotSchema = new mongoose.Schema(
+  {
+    userId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      default: null,
+    },
+    name: { type: String, default: "" },
+    email: { type: String, default: "" },
+    phoneNumber: { type: String, default: "" },
+    addressLine: { type: String, default: "" },
+    city: { type: String, default: "" },
+    postalCode: { type: String, default: "" },
+    vehicleNumber: { type: String, default: "" },
+  },
+  { _id: false }
+);
+
+const deliveryAssignmentSchema = new mongoose.Schema(
+  {
+    partner: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      default: null,
+    },
+    snapshot: {
+      type: deliveryPartnerSnapshotSchema,
+      default: () => ({
+        userId: null,
+        name: "",
+        email: "",
+        phoneNumber: "",
+        addressLine: "",
+        city: "",
+        postalCode: "",
+        vehicleNumber: "",
+      }),
+    },
+    status: {
+      type: String,
+      enum: ["unassigned", "assigned", "accepted", "rejected", "completed"],
+      default: "unassigned",
+    },
+    assignedAt: {
+      type: Date,
+      default: null,
+    },
+    respondedAt: {
+      type: Date,
+      default: null,
+    },
+    acceptedAt: {
+      type: Date,
+      default: null,
+    },
+    rejectedAt: {
+      type: Date,
+      default: null,
+    },
+    completedAt: {
+      type: Date,
+      default: null,
+    },
+    rejectionReason: {
+      type: String,
+      default: "",
+      trim: true,
+      maxlength: 160,
+    },
+  },
+  { _id: false }
+);
+
 const orderSchema = new mongoose.Schema(
   {
     user: {
@@ -114,6 +187,29 @@ const orderSchema = new mongoose.Schema(
     stockDeducted: {
       type: Boolean,
       default: false,
+    },
+    deliveryAssignment: {
+      type: deliveryAssignmentSchema,
+      default: () => ({
+        partner: null,
+        snapshot: {
+          userId: null,
+          name: "",
+          email: "",
+          phoneNumber: "",
+          addressLine: "",
+          city: "",
+          postalCode: "",
+          vehicleNumber: "",
+        },
+        status: "unassigned",
+        assignedAt: null,
+        respondedAt: null,
+        acceptedAt: null,
+        rejectedAt: null,
+        completedAt: null,
+        rejectionReason: "",
+      }),
     },
   },
   { timestamps: true }

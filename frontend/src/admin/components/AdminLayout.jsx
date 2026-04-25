@@ -23,6 +23,7 @@ function AdminLayout() {
             Products
           </NavLink>
           <NavLink to="/admin/orders">Orders</NavLink>
+          <NavLink to="/admin/delivery-partners">Delivery Partners</NavLink>
           <Link to="/">Customer Website</Link>
         </nav>
 
@@ -34,7 +35,7 @@ function AdminLayout() {
       <div className="admin-content-wrap">
         <header className="admin-topbar">
           <h1>Admin Website</h1>
-          <p>Manage product catalog and customer-facing inventory.</p>
+          <p>Manage catalog, orders, and the delivery partner fleet from one place.</p>
         </header>
         <main className="admin-main">
           <Outlet />
@@ -45,4 +46,3 @@ function AdminLayout() {
 }
 
 export default AdminLayout;
-

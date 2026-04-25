@@ -1,9 +1,13 @@
 import Order from "../models/Order.js";
 import Product from "../models/Product.js";
+import User from "../models/User.js";
 
 const ORDER_STATUSES = ["Pending", "Accepted", "Paid", "Shipped", "Delivered", "Cancelled", "Returned"];
 const TERMINAL_STATUSES = new Set(["Cancelled", "Returned"]);
 const CUSTOMER_REQUEST_TYPES = new Set(["cancel", "return"]);
+const DELIVERY_RESPONSE_ACTIONS = new Set(["accept", "reject"]);
+const DELIVERY_ASSIGNABLE_ORDER_STATUSES = new Set(["Accepted", "Paid", "Shipped"]);
+const DELIVERY_VISIBLE_STATUSES = new Set(["accepted", "completed"]);
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PERSON_NAME_PATTERN = /^[A-Za-z][A-Za-z\s.'-]{1,59}$/;
 const PLACE_PATTERN = /^[A-Za-z][A-Za-z\s.'-]{1,49}$/;
@@ -30,6 +34,11 @@ const roundCurrency = (value) => Math.round((value + Number.EPSILON) * 100) / 10
 const normalizeText = (value = "") => value.trim().replace(/\s+/g, " ");
 const normalizeEmail = (value = "") => value.trim().toLowerCase();
 const normalizePhoneNumber = (value = "") => value.trim().replace(/[\s()-]/g, "");
+const toPlainOrder = (order) => (typeof order?.toObject === "function" ? order.toObject() : order);
+const maskLastTwoDigits = (value = "") => {
+  const digits = String(value).replace(/\D/g, "");
+  return digits.length >= 2 ? digits.slice(-2) : "";
+};
 
 const aggregateQtyByProduct = (items) => {
   const qtyByProduct = new Map();
@@ -116,7 +125,74 @@ const clearCustomerRequest = (order) => {
 
 const hydrateAdminOrder = async (order) => {
   await order.populate("user", "name email");
+  await order.populate("deliveryAssignment.partner", "name email phoneNumber deliveryProfile");
   return order;
+};
+
+const buildDeliveryPartnerSnapshot = (partner) => ({
+  userId: partner._id,
+  name: partner.name || "",
+  email: partner.email || "",
+  phoneNumber: partner.phoneNumber || "",
+  addressLine: partner.deliveryProfile?.addressLine || "",
+  city: partner.deliveryProfile?.city || "",
+  postalCode: partner.deliveryProfile?.postalCode || "",
+  vehicleNumber: partner.deliveryProfile?.vehicleNumber || "",
+});
+
+const buildCustomerDeliveryPartnerView = (order) => {
+  const assignment = order?.deliveryAssignment;
+  const snapshot = assignment?.snapshot;
+
+  if (!assignment || !snapshot || !DELIVERY_VISIBLE_STATUSES.has(assignment.status) || !snapshot.name || order.status === "Cancelled") {
+    return null;
+  }
+
+  const lastTwoDigits = maskLastTwoDigits(snapshot.phoneNumber);
+
+  return {
+    name: snapshot.name,
+    phoneLastTwoDigits: lastTwoDigits,
+    phoneHint: lastTwoDigits ? `Phone ends with ${lastTwoDigits}` : "",
+    status: assignment.status,
+    acceptedAt: assignment.acceptedAt || null,
+    completedAt: assignment.completedAt || null,
+  };
+};
+
+const serializeOrderForCustomer = (order) => {
+  const plain = toPlainOrder(order);
+  const deliveryAssignment = plain.deliveryAssignment || {};
+
+  return {
+    ...plain,
+    deliveryPartner: buildCustomerDeliveryPartnerView(plain),
+    deliveryAssignment: {
+      status: deliveryAssignment.status || "unassigned",
+      assignedAt: deliveryAssignment.assignedAt || null,
+      acceptedAt: deliveryAssignment.acceptedAt || null,
+      completedAt: deliveryAssignment.completedAt || null,
+    },
+  };
+};
+
+const serializeOrderForDeliveryPartner = (order) => {
+  const plain = toPlainOrder(order);
+
+  return {
+    _id: plain._id,
+    createdAt: plain.createdAt,
+    status: plain.status,
+    paymentMethod: plain.paymentMethod,
+    totalPrice: plain.totalPrice,
+    estimatedDeliveryDays: plain.estimatedDeliveryDays,
+    estimatedDeliveryDate: plain.estimatedDeliveryDate,
+    deliveredAt: plain.deliveredAt,
+    items: plain.items,
+    customerSnapshot: plain.customerSnapshot,
+    shippingAddress: plain.shippingAddress,
+    deliveryAssignment: plain.deliveryAssignment,
+  };
 };
 
 const revertStockAdjustments = async (adjustedProducts) => {
@@ -183,8 +259,8 @@ const incrementStockForItems = async (items) => {
 const createOrder = async (req, res) => {
   const { items, shippingAddress, paymentMethod } = req.body;
 
-  if (req.user?.role === "admin") {
-    return res.status(403).json({ message: "Admin can view items only and cannot place orders." });
+  if (req.user?.role === "admin" || req.user?.role === "delivery_partner") {
+    return res.status(403).json({ message: "This account type cannot place customer orders." });
   }
 
   if (!Array.isArray(items) || items.length === 0) {
@@ -271,12 +347,13 @@ const createOrder = async (req, res) => {
 
 const getMyOrders = async (req, res) => {
   const orders = await Order.find({ user: req.user._id }).sort({ createdAt: -1 });
-  return res.status(200).json(orders);
+  return res.status(200).json(orders.map(serializeOrderForCustomer));
 };
 
 const getAllOrders = async (_req, res) => {
   const orders = await Order.find({})
     .populate("user", "name email")
+    .populate("deliveryAssignment.partner", "name email phoneNumber deliveryProfile")
     .sort({ createdAt: -1 });
 
   return res.status(200).json(orders);
@@ -334,6 +411,11 @@ const updateOrderStatus = async (req, res) => {
     order.deliveredAt = new Date();
   }
 
+  if (status === "Delivered" && order.deliveryAssignment?.partner) {
+    order.deliveryAssignment.status = "completed";
+    order.deliveryAssignment.completedAt = order.deliveredAt || new Date();
+  }
+
   if (status === "Returned") {
     clearCustomerRequest(order);
   }
@@ -378,8 +460,8 @@ const updateDeliveryEstimate = async (req, res) => {
 };
 
 const requestOrderAction = async (req, res) => {
-  if (req.user?.role === "admin") {
-    return res.status(403).json({ message: "Admin accounts cannot send customer order requests." });
+  if (req.user?.role !== "customer") {
+    return res.status(403).json({ message: "Only customer accounts can send order requests." });
   }
 
   const { type, message } = req.body;
@@ -420,15 +502,133 @@ const requestOrderAction = async (req, res) => {
 
   const updatedOrder = await order.save();
 
+  return res.status(200).json(serializeOrderForCustomer(updatedOrder));
+};
+
+const assignDeliveryPartner = async (req, res) => {
+  const partnerId = String(req.body?.partnerId || "").trim();
+
+  if (!partnerId) {
+    return res.status(400).json({ message: "Delivery partner is required" });
+  }
+
+  const order = await Order.findById(req.params.id);
+
+  if (!order) {
+    return res.status(404).json({ message: "Order not found" });
+  }
+
+  if (!DELIVERY_ASSIGNABLE_ORDER_STATUSES.has(order.status)) {
+    return res.status(400).json({ message: "Delivery partner can only be assigned after the order is accepted for fulfillment." });
+  }
+
+  const partner = await User.findById(partnerId);
+
+  if (!partner || partner.role !== "delivery_partner") {
+    return res.status(404).json({ message: "Delivery partner not found" });
+  }
+
+  if (partner.deliveryProfile?.approvalStatus !== "approved") {
+    return res.status(400).json({ message: "Only approved delivery partners can receive orders." });
+  }
+
+  order.deliveryAssignment = {
+    partner: partner._id,
+    snapshot: buildDeliveryPartnerSnapshot(partner),
+    status: "assigned",
+    assignedAt: new Date(),
+    respondedAt: null,
+    acceptedAt: null,
+    rejectedAt: null,
+    completedAt: null,
+    rejectionReason: "",
+  };
+
+  const updatedOrder = await order.save();
+  await hydrateAdminOrder(updatedOrder);
+
   return res.status(200).json(updatedOrder);
+};
+
+const getAssignedOrdersForDeliveryPartner = async (req, res) => {
+  if (req.user?.deliveryProfile?.approvalStatus !== "approved") {
+    return res.status(403).json({ message: "Your delivery partner account is still waiting for admin approval." });
+  }
+
+  const orders = await Order.find({ "deliveryAssignment.partner": req.user._id }).sort({ createdAt: -1 });
+  return res.status(200).json(orders.map(serializeOrderForDeliveryPartner));
+};
+
+const updateDeliveryAssignmentResponse = async (req, res) => {
+  const action = String(req.body?.action || "").trim().toLowerCase();
+  const rejectionReason = normalizeText(req.body?.reason || "");
+
+  if (!DELIVERY_RESPONSE_ACTIONS.has(action)) {
+    return res.status(400).json({ message: "Invalid delivery action. Use accept or reject." });
+  }
+
+  const order = await Order.findById(req.params.id);
+
+  if (!order || String(order.deliveryAssignment?.partner || "") !== String(req.user._id)) {
+    return res.status(404).json({ message: "Assigned order not found" });
+  }
+
+  if (order.deliveryAssignment.status !== "assigned") {
+    return res.status(400).json({ message: "This delivery assignment is no longer waiting for your response." });
+  }
+
+  order.deliveryAssignment.respondedAt = new Date();
+
+  if (action === "accept") {
+    order.deliveryAssignment.status = "accepted";
+    order.deliveryAssignment.acceptedAt = new Date();
+    order.deliveryAssignment.rejectedAt = null;
+    order.deliveryAssignment.rejectionReason = "";
+  } else {
+    order.deliveryAssignment.status = "rejected";
+    order.deliveryAssignment.rejectedAt = new Date();
+    order.deliveryAssignment.rejectionReason = rejectionReason.slice(0, 160);
+    order.deliveryAssignment.acceptedAt = null;
+  }
+
+  const updatedOrder = await order.save();
+  return res.status(200).json(serializeOrderForDeliveryPartner(updatedOrder));
+};
+
+const markOrderDeliveredByPartner = async (req, res) => {
+  const order = await Order.findById(req.params.id);
+
+  if (!order || String(order.deliveryAssignment?.partner || "") !== String(req.user._id)) {
+    return res.status(404).json({ message: "Assigned order not found" });
+  }
+
+  if (order.deliveryAssignment.status !== "accepted") {
+    return res.status(400).json({ message: "Accept the order before marking it as delivered." });
+  }
+
+  if (!["Accepted", "Paid", "Shipped"].includes(order.status)) {
+    return res.status(400).json({ message: "Only active delivery orders can be completed." });
+  }
+
+  order.status = "Delivered";
+  order.deliveredAt = new Date();
+  order.deliveryAssignment.status = "completed";
+  order.deliveryAssignment.completedAt = order.deliveredAt;
+
+  const updatedOrder = await order.save();
+  return res.status(200).json(serializeOrderForDeliveryPartner(updatedOrder));
 };
 
 export {
   ORDER_STATUSES,
+  assignDeliveryPartner,
   createOrder,
   getAllOrders,
+  getAssignedOrdersForDeliveryPartner,
   getMyOrders,
+  markOrderDeliveredByPartner,
   requestOrderAction,
+  updateDeliveryAssignmentResponse,
   updateDeliveryEstimate,
   updateOrderStatus,
 };

@@ -28,7 +28,7 @@ function LoginPage() {
 
     try {
       const user = await login({ ...formData, email: normalizedEmail });
-      navigate(user.role === "admin" ? "/admin" : "/");
+      navigate(user.role === "admin" ? "/admin" : user.role === "delivery_partner" ? "/delivery" : "/");
     } catch (err) {
       setError(err.response?.data?.message || "Login failed");
     } finally {
@@ -60,6 +60,9 @@ function LoginPage() {
       </form>
       <p className="auth-switch">
         New customer? <Link to="/register">Create account</Link>
+      </p>
+      <p className="auth-switch">
+        Riding with us? <Link to="/delivery/login">Open the delivery app</Link>
       </p>
     </section>
   );

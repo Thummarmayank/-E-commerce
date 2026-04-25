@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import api from "../../services/api";
+import { formatCurrency } from "../../utils/currency";
 
 const formatDate = (value) => {
   if (!value) {
@@ -121,6 +122,7 @@ function OrdersPage() {
           const canCancel = ["Pending", "Accepted", "Paid", "Shipped"].includes(status) && requestType !== "cancel";
           const canReturn = status === "Delivered" && requestType !== "return";
           const estimatedDays = Number(order.estimatedDeliveryDays);
+          const deliveryPartner = order.deliveryPartner;
 
           return (
             <article key={order._id} className="order-card">
@@ -142,10 +144,18 @@ function OrdersPage() {
                     Request sent: {requestType === "cancel" ? "Cancel Order" : "Return Order"}
                   </p>
                 )}
+                {deliveryPartner && (
+                  <div className="customer-delivery-card">
+                    <p>
+                      Delivery partner: <strong>{deliveryPartner.name}</strong>
+                    </p>
+                    {deliveryPartner.phoneHint && <p className="status-text">{deliveryPartner.phoneHint}</p>}
+                  </div>
+                )}
               </div>
               <div>
                 <p>
-                  Total: <strong>${order.totalPrice.toFixed(2)}</strong>
+                  Total: <strong>{formatCurrency(order.totalPrice)}</strong>
                 </p>
                 <p>Payment: {order.paymentMethod}</p>
                 <div className="order-request-actions">

@@ -1,6 +1,41 @@
 import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
 
+const deliveryProfileSchema = new mongoose.Schema(
+  {
+    approvalStatus: {
+      type: String,
+      enum: ["pending", "approved", "rejected"],
+      default: "pending",
+    },
+    addressLine: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+    city: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+    postalCode: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+    vehicleNumber: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+    reviewedAt: {
+      type: Date,
+      default: null,
+    },
+  },
+  { _id: false }
+);
+
 const userSchema = new mongoose.Schema(
   {
     name: {
@@ -26,8 +61,12 @@ const userSchema = new mongoose.Schema(
     },
     role: {
       type: String,
-      enum: ["customer", "admin"],
+      enum: ["customer", "admin", "delivery_partner"],
       default: "customer",
+    },
+    deliveryProfile: {
+      type: deliveryProfileSchema,
+      default: null,
     },
   },
   { timestamps: true }

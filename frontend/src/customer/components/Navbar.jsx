@@ -11,6 +11,7 @@ function Navbar() {
   const previousCartCount = useRef(0);
 
   const isAdmin = user?.role === "admin";
+  const isDeliveryPartner = user?.role === "delivery_partner";
 
   const handleLogout = () => {
     logout();
@@ -20,7 +21,7 @@ function Navbar() {
   const cartCount = items.reduce((acc, item) => acc + item.qty, 0);
 
   useEffect(() => {
-    if (isAdmin) {
+    if (isAdmin || isDeliveryPartner) {
       return undefined;
     }
 
@@ -32,7 +33,7 @@ function Navbar() {
     }
 
     return undefined;
-  }, [cartCount, isAdmin]);
+  }, [cartCount, isAdmin, isDeliveryPartner]);
 
   return (
     <header className="header">
@@ -43,17 +44,18 @@ function Navbar() {
         </Link>
         <nav className="nav-links">
           <NavLink to="/">Products</NavLink>
-          {!isAdmin && (
+          {!isAdmin && !isDeliveryPartner && (
             <NavLink to="/cart" className="cart-link">
               <span>Cart</span>
               <span className={cartBump ? "cart-count cart-count-bump" : "cart-count"}>{cartCount}</span>
             </NavLink>
           )}
           {isAdmin && <NavLink to="/admin">Admin Panel</NavLink>}
+          {isDeliveryPartner && <NavLink to="/delivery">Delivery Hub</NavLink>}
           {user ? (
             <>
-              {!isAdmin && <NavLink to="/orders">My Orders</NavLink>}
-              <span className="user-label">{isAdmin ? "Admin" : "Customer"}: {user.name}</span>
+              {!isAdmin && !isDeliveryPartner && <NavLink to="/orders">My Orders</NavLink>}
+              <span className="user-label">{isAdmin ? "Admin" : isDeliveryPartner ? "Rider" : "Customer"}: {user.name}</span>
               <button className="link-button" onClick={handleLogout}>
                 Logout
               </button>
@@ -62,6 +64,7 @@ function Navbar() {
             <>
               <NavLink to="/login">Login</NavLink>
               <NavLink to="/register">Register</NavLink>
+              <NavLink to="/delivery/login">Rider App</NavLink>
             </>
           )}
         </nav>

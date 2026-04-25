@@ -1318,6 +1318,14 @@ label {
   font-size: 0.8rem;
 }
 
+.customer-delivery-card {
+  margin-top: 0.55rem;
+  border: 1px solid #d4e4e2;
+  border-radius: 12px;
+  background: #f4faf9;
+  padding: 0.65rem 0.75rem;
+}
+
 .admin-delivery-edit {
   margin-top: 0.3rem;
   display: flex;
@@ -1330,4 +1338,259 @@ label {
 
 .admin-delivery-edit button {
   padding: 0.4rem 0.6rem;
+}
+
+.admin-delivery-stack {
+  flex-wrap: wrap;
+}
+
+.delivery-assignment-card {
+  margin-top: 0.75rem;
+  border: 1px solid #d5e1de;
+  border-radius: 12px;
+  background: #f7fbfb;
+  padding: 0.7rem;
+}
+
+.delivery-auth-shell {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background:
+    radial-gradient(circle at 18% 14%, #ffd2a0 0, transparent 28%),
+    radial-gradient(circle at 84% 10%, #98d8c6 0, transparent 24%),
+    linear-gradient(180deg, #f7f0e6 0%, #e6f1ec 100%);
+}
+
+.delivery-auth-card {
+  width: min(620px, 100%);
+  border: 1px solid #d6dfdb;
+  border-radius: 20px;
+  background: #fffdf9;
+  box-shadow: var(--shadow-strong);
+  padding: 1rem;
+}
+
+.delivery-auth-card h1 {
+  margin: 0.3rem 0;
+  font-family: "Sora", sans-serif;
+}
+
+.delivery-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.7rem;
+}
+
+.delivery-shell {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  background:
+    radial-gradient(circle at 12% 8%, #ffd8a8 0, transparent 24%),
+    linear-gradient(180deg, #f4efe6 0%, #e8f0e8 100%);
+}
+
+.delivery-sidebar {
+  background: #15333b;
+  color: #d8eef0;
+  padding: 1.2rem 0.95rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.delivery-brand {
+  color: #fff;
+  text-decoration: none;
+  font-family: "Sora", sans-serif;
+  font-size: 0.98rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.delivery-user {
+  margin: 0;
+  color: #afd1d6;
+  font-size: 0.84rem;
+}
+
+.delivery-status-pill {
+  width: fit-content;
+  margin: 0;
+  border-radius: 999px;
+  padding: 0.34rem 0.72rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.delivery-status-pill.pending {
+  background: #fce7bf;
+  color: #6f4c0d;
+}
+
+.delivery-status-pill.approved {
+  background: #d5f2e1;
+  color: #0f5f38;
+}
+
+.delivery-status-pill.rejected {
+  background: #f7d7d7;
+  color: #8d1d1d;
+}
+
+.delivery-sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.delivery-sidebar-nav a {
+  text-decoration: none;
+  color: #d8eef0;
+  border-radius: 10px;
+  padding: 0.48rem 0.58rem;
+  font-weight: 700;
+}
+
+.delivery-sidebar-nav a:hover,
+.delivery-sidebar-nav a.active {
+  background: #234a54;
+  color: #fff;
+}
+
+.delivery-logout {
+  margin-top: auto;
+  background: #ce5b37;
+}
+
+.delivery-content-wrap {
+  padding: 1rem 1.2rem 1.4rem;
+}
+
+.delivery-topbar {
+  border: 1px solid #d6dfda;
+  border-radius: 14px;
+  background: rgba(255, 252, 247, 0.88);
+  box-shadow: var(--shadow);
+  padding: 0.9rem 1rem;
+}
+
+.delivery-topbar h1 {
+  margin: 0;
+  font-family: "Sora", sans-serif;
+  font-size: 1.2rem;
+}
+
+.delivery-topbar p {
+  margin: 0.3rem 0 0;
+  color: var(--muted);
+}
+
+.delivery-main {
+  margin-top: 0.95rem;
+}
+
+.delivery-page {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.delivery-status-card,
+.delivery-order-card {
+  border: 1px solid #d4dfdc;
+  border-radius: 14px;
+  background: #fffdf9;
+  box-shadow: var(--shadow);
+  padding: 0.9rem;
+}
+
+.delivery-status-card.compact {
+  padding-bottom: 0.8rem;
+}
+
+.delivery-profile-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+  margin-top: 0.75rem;
+}
+
+.delivery-profile-grid p,
+.delivery-item-list p,
+.delivery-meta-row p {
+  margin: 0.2rem 0;
+}
+
+.delivery-orders-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.delivery-order-card {
+  display: grid;
+  grid-template-columns: 1.5fr 0.72fr;
+  gap: 0.9rem;
+  align-items: start;
+}
+
+.delivery-order-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.delivery-meta-row {
+  margin-top: 0.7rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem 0.9rem;
+}
+
+.delivery-item-list {
+  margin-top: 0.75rem;
+  border-top: 1px dashed #d4dfdc;
+  padding-top: 0.65rem;
+}
+
+.delivery-order-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+@media (max-width: 980px) {
+  .delivery-shell,
+  .delivery-order-card,
+  .delivery-profile-grid,
+  .delivery-meta-row,
+  .delivery-form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 940px) {
+  .delivery-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .delivery-sidebar {
+    gap: 0.6rem;
+  }
+
+  .delivery-sidebar-nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .delivery-logout {
+    margin-top: 0.25rem;
+    width: fit-content;
+  }
 }

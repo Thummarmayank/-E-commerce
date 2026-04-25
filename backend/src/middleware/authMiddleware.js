@@ -33,4 +33,12 @@ const adminOnly = (req, res, next) => {
   next();
 };
 
-export { protect, adminOnly };
+const deliveryPartnerOnly = (req, res, next) => {
+  if (!req.user || req.user.role !== "delivery_partner") {
+    return res.status(403).json({ message: "Delivery partner access required" });
+  }
+
+  next();
+};
+
+export { protect, adminOnly, deliveryPartnerOnly };

@@ -72,6 +72,9 @@ function AdminLoginPage() {
         <p className="auth-switch">
           Need customer login? <Link to="/login">Go to customer sign-in</Link>
         </p>
+        <p className="auth-switch">
+          Delivery partner? <Link to="/delivery/login">Open the rider portal</Link>
+        </p>
       </div>
     </section>
   );

@@ -62,7 +62,8 @@ const syncSampleProductPrices = async () => {
 const bootstrapDemoData = async () => {
   const adminEmail = (process.env.ADMIN_EMAIL || "admin@novamart.com").trim().toLowerCase();
   const adminPassword = process.env.ADMIN_PASSWORD || "admin123";
-
+  const deliveryEmail = (process.env.DELIVERY_PARTNER_EMAIL || "delivery@novamart.com").trim().toLowerCase();
+  const deliveryPassword = process.env.DELIVERY_PARTNER_PASSWORD || "delivery123";
 
   const existingAdmin = await User.findOne({ email: adminEmail });
   if (!existingAdmin) {
@@ -75,6 +76,25 @@ const bootstrapDemoData = async () => {
     console.log(`Bootstrap: created admin user ${adminEmail}`);
   }
 
+  const existingDeliveryPartner = await User.findOne({ email: deliveryEmail });
+  if (!existingDeliveryPartner) {
+    await User.create({
+      name: "Demo Rider",
+      email: deliveryEmail,
+      phoneNumber: "+919900001111",
+      password: deliveryPassword,
+      role: "delivery_partner",
+      deliveryProfile: {
+        approvalStatus: "approved",
+        addressLine: "Delivery Hub, Nova Street",
+        city: "Ahmedabad",
+        postalCode: "380001",
+        vehicleNumber: "GJ01AB1234",
+        reviewedAt: new Date(),
+      },
+    });
+    console.log(`Bootstrap: created delivery partner ${deliveryEmail}`);
+  }
 
   const productCount = await Product.countDocuments();
   if (productCount === 0) {

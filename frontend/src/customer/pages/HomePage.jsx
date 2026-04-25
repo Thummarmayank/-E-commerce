@@ -164,8 +164,6 @@ function HomePage() {
   return (
     <section className="home-page">
       <div className="hero-card">
-        <p className="eyebrow">Daily essentials, delivered faster</p>
-        <h1>Shop everyday picks with INR pricing, COD comfort, and quick local delivery</h1>
         <p>
           Explore fashion, accessories, and electronics with transparent rupee pricing, doorstep-friendly checkout, and dispatch updates made for Indian shoppers.
         </p>
@@ -182,33 +180,7 @@ function HomePage() {
         </div>
       </div>
 
-      <div className="trust-grid">
-        <article className="trust-card">
-          <p className="trust-kicker">Fast Dispatch</p>
-          <h3>Local-friendly delivery promises</h3>
-          <p>Clear ETAs, quick processing, and shipping updates that make checkout feel dependable.</p>
-        </article>
-        <article className="trust-card">
-          <p className="trust-kicker">Payment Confidence</p>
-          <h3>Built for familiar Indian checkout habits</h3>
-          <p>Rupee totals stay visible from browse to order summary, with COD highlighted for convenience.</p>
-        </article>
-        <article className="trust-card">
-          <p className="trust-kicker">Smart Discovery</p>
-          <h3>Filters that help shoppers decide faster</h3>
-          <p>Browse by category, compare price ranges, and find the right product without endless scrolling.</p>
-        </article>
-      </div>
-
-      <div className="market-strip">
-        <p className="market-strip-title">Why shoppers stay with Nova Mart</p>
-        <div className="market-strip-pills">
-          <span>Transparent rupee pricing</span>
-          <span>No hidden fee surprises</span>
-          <span>PIN-code ready checkout</span>
-          <span>Clean, mobile-friendly shopping</span>
-        </div>
-      </div>
+      
 
       <div className="filters-card">
         <form className="search-form" onSubmit={handleSearchSubmit}>
