@@ -180,6 +180,8 @@ function HomePage() {
   return (
     <section className="home-page">
       <div className="hero-card">
+        <p className="eyebrow">NovaMart express catalog</p>
+        <h1>Shop daily essentials with clearer delivery, stock, and checkout confidence.</h1>
         <p>
           Explore fashion, accessories, and electronics with transparent rupee pricing, doorstep-friendly checkout, and dispatch updates made for Indian shoppers.
         </p>
@@ -196,7 +198,34 @@ function HomePage() {
         </div>
       </div>
 
-      
+      <div className="trust-grid" aria-label="Store benefits">
+        <article className="trust-card">
+          <span className="trust-kicker">Live stock</span>
+          <h3>Know what is ready before checkout</h3>
+          <p className="status-text">Cart items are checked again before order placement so changed price or stock is not hidden.</p>
+        </article>
+        <article className="trust-card">
+          <span className="trust-kicker">Order tracking</span>
+          <h3>Follow every order step</h3>
+          <p className="status-text">Customers can see a simple timeline from pending to delivery in their orders page.</p>
+        </article>
+        <article className="trust-card">
+          <span className="trust-kicker">Admin ready</span>
+          <h3>Low-stock products stand out</h3>
+          <p className="status-text">Store managers get clear inventory alerts before popular products disappear.</p>
+        </article>
+      </div>
+
+      <div className="market-strip" aria-label="Popular shopping lanes">
+        <p className="market-strip-title">Popular shopping lanes</p>
+        <div className="market-strip-pills">
+          <span>New arrivals</span>
+          <span>Budget picks</span>
+          <span>Top rated</span>
+          <span>Free shipping goal</span>
+          <span>Cash on Delivery</span>
+        </div>
+      </div>
 
       <div className="filters-card">
         <form className="search-form" onSubmit={handleSearchSubmit}>
