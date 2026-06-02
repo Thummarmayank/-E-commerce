@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { formatCurrency } from "../../utils/currency";
+import { handleProductImageError } from "../../utils/images";
 
 function ProductCard({ product, inCartQty = 0, onAddToCart, isAdmin = false }) {
   const [justAdded, setJustAdded] = useState(false);
@@ -29,7 +30,7 @@ function ProductCard({ product, inCartQty = 0, onAddToCart, isAdmin = false }) {
   return (
     <article className="product-card">
       <div className="product-image-wrap">
-        <img src={product.image} alt={product.title} className="product-image" />
+        <img src={product.image} alt={product.title} className="product-image" onError={handleProductImageError} />
         <span className={`stock-badge ${hasRemainingStock ? "in" : "out"}`}>
           {hasRemainingStock ? `${remainingStock} remaining` : "Out of stock"}
         </span>

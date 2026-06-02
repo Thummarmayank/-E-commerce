@@ -123,10 +123,26 @@ function HomePage() {
   };
 
   const applyPrice = () => {
+    const minValue = minPriceInput.trim();
+    const maxValue = maxPriceInput.trim();
+    const parsedMin = minValue ? Number(minValue) : null;
+    const parsedMax = maxValue ? Number(maxValue) : null;
+
+    if ((parsedMin !== null && (!Number.isFinite(parsedMin) || parsedMin < 0)) || (parsedMax !== null && (!Number.isFinite(parsedMax) || parsedMax < 0))) {
+      setError("Price filters must be positive numbers.");
+      return;
+    }
+
+    if (parsedMin !== null && parsedMax !== null && parsedMin > parsedMax) {
+      setError("Minimum price cannot be greater than maximum price.");
+      return;
+    }
+
+    setError("");
     setFilters((prev) => ({
       ...prev,
-      minPrice: minPriceInput.trim(),
-      maxPrice: maxPriceInput.trim(),
+      minPrice: minValue,
+      maxPrice: maxValue,
       page: 1,
     }));
   };

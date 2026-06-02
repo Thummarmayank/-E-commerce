@@ -4,6 +4,7 @@ import api from "../../services/api";
 import { useCart } from "../../context/CartContext";
 import { useAuth } from "../../context/AuthContext";
 import { formatCurrency } from "../../utils/currency";
+import { handleProductImageError } from "../../utils/images";
 
 function ProductDetailsPage() {
   const { id } = useParams();
@@ -81,7 +82,7 @@ function ProductDetailsPage() {
 
   return (
     <section className="details-layout">
-      <img src={product.image} alt={product.title} className="details-image" />
+      <img src={product.image} alt={product.title} className="details-image" onError={handleProductImageError} />
 
       <div className="details-info">
         <p className="product-category">{product.category}</p>

@@ -27,7 +27,17 @@ const getProducts = async (req, res) => {
   } = req.query;
 
   const parsedPage = Math.max(Number(page) || 1, 1);
-  const parsedLimit = Math.max(Number(limit) || 8, 1);
+  const parsedLimit = Math.min(Math.max(Number(limit) || 8, 1), 100);
+  const parsedMinPrice = minPrice !== undefined && minPrice !== "" ? Number(minPrice) : null;
+  const parsedMaxPrice = maxPrice !== undefined && maxPrice !== "" ? Number(maxPrice) : null;
+
+  if ((parsedMinPrice !== null && (!Number.isFinite(parsedMinPrice) || parsedMinPrice < 0)) || (parsedMaxPrice !== null && (!Number.isFinite(parsedMaxPrice) || parsedMaxPrice < 0))) {
+    return res.status(400).json({ message: "Price filters must be positive numbers" });
+  }
+
+  if (parsedMinPrice !== null && parsedMaxPrice !== null && parsedMinPrice > parsedMaxPrice) {
+    return res.status(400).json({ message: "Minimum price cannot be greater than maximum price" });
+  }
 
   const query = {};
 
@@ -44,8 +54,8 @@ const getProducts = async (req, res) => {
 
   if (minPrice || maxPrice) {
     query.price = {};
-    if (minPrice) query.price.$gte = Number(minPrice);
-    if (maxPrice) query.price.$lte = Number(maxPrice);
+    if (parsedMinPrice !== null) query.price.$gte = parsedMinPrice;
+    if (parsedMaxPrice !== null) query.price.$lte = parsedMaxPrice;
   }
 
   const total = await Product.countDocuments(query);
@@ -85,11 +95,34 @@ const parseNumber = (value, fallback) => {
   }
 
   const parsed = Number(value);
-  if (Number.isNaN(parsed)) {
-    return fallback;
+  if (!Number.isFinite(parsed)) {
+    return Number.NaN;
   }
 
   return parsed;
+};
+
+const isFiniteNumber = (value) => Number.isFinite(Number(value));
+const isWholeNumber = (value) => Number.isInteger(Number(value));
+
+const validateProductNumbers = ({ price, countInStock, rating, numReviews }) => {
+  if (!isFiniteNumber(price) || Number(price) < 0) {
+    return "Price must be a positive number";
+  }
+
+  if (!isWholeNumber(countInStock) || Number(countInStock) < 0) {
+    return "Stock must be a whole number";
+  }
+
+  if (!isFiniteNumber(rating) || Number(rating) < 0 || Number(rating) > 5) {
+    return "Rating must be between 0 and 5";
+  }
+
+  if (!isWholeNumber(numReviews) || Number(numReviews) < 0) {
+    return "Number of reviews must be a whole number";
+  }
+
+  return "";
 };
 
 const createProduct = async (req, res) => {
@@ -104,12 +137,14 @@ const createProduct = async (req, res) => {
   const parsedRating = parseNumber(rating, 0);
   const parsedReviews = parseNumber(numReviews, 0);
 
-  if (Number.isNaN(parsedPrice) || parsedPrice < 0) {
-    return res.status(400).json({ message: "Price must be a positive number" });
-  }
-
-  if (parsedStock < 0) {
-    return res.status(400).json({ message: "Stock cannot be negative" });
+  const numberValidationMessage = validateProductNumbers({
+    price: parsedPrice,
+    countInStock: parsedStock,
+    rating: parsedRating,
+    numReviews: parsedReviews,
+  });
+  if (numberValidationMessage) {
+    return res.status(400).json({ message: numberValidationMessage });
   }
 
   const product = await Product.create({
@@ -140,12 +175,14 @@ const updateProduct = async (req, res) => {
   const parsedRating = parseNumber(rating, product.rating);
   const parsedReviews = parseNumber(numReviews, product.numReviews);
 
-  if (parsedPrice < 0) {
-    return res.status(400).json({ message: "Price cannot be negative" });
-  }
-
-  if (parsedStock < 0) {
-    return res.status(400).json({ message: "Stock cannot be negative" });
+  const numberValidationMessage = validateProductNumbers({
+    price: parsedPrice,
+    countInStock: parsedStock,
+    rating: parsedRating,
+    numReviews: parsedReviews,
+  });
+  if (numberValidationMessage) {
+    return res.status(400).json({ message: numberValidationMessage });
   }
 
   product.title = title ?? product.title;

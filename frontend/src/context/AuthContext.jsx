@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import api from "../services/api";
+import api, { setAuthFailureHandler } from "../services/api";
 
 const AuthContext = createContext(null);
 
@@ -15,6 +15,15 @@ const loadUser = () => {
 
 function AuthProvider({ children }) {
   const [user, setUser] = useState(loadUser);
+
+  useEffect(() => {
+    setAuthFailureHandler(() => {
+      setUser(null);
+      localStorage.removeItem("mern_shop_user");
+    });
+
+    return () => setAuthFailureHandler(null);
+  }, []);
 
   useEffect(() => {
     if (user) {

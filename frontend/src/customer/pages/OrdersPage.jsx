@@ -35,6 +35,34 @@ const getStatusBadgeClass = (status) => {
   return "status-badge processing";
 };
 
+const getOrderTimelineSteps = (status) => {
+  if (status === "Cancelled") {
+    return [
+      { label: "Pending", state: "completed" },
+      { label: "Cancelled", state: "stopped" },
+    ];
+  }
+
+  if (status === "Returned") {
+    return [
+      { label: "Pending", state: "completed" },
+      { label: "Accepted", state: "completed" },
+      { label: "Shipped", state: "completed" },
+      { label: "Delivered", state: "completed" },
+      { label: "Returned", state: "stopped" },
+    ];
+  }
+
+  const normalizedStatus = status === "Paid" ? "Accepted" : status;
+  const labels = ["Pending", "Accepted", "Shipped", "Delivered"];
+  const currentIndex = Math.max(labels.indexOf(normalizedStatus), 0);
+
+  return labels.map((label, index) => ({
+    label,
+    state: index < currentIndex ? "completed" : index === currentIndex ? "active" : "upcoming",
+  }));
+};
+
 function OrdersPage() {
   const { user } = useAuth();
   const [orders, setOrders] = useState([]);
@@ -132,6 +160,14 @@ function OrdersPage() {
                 <p className="status-text">
                   ETA: {Number.isFinite(estimatedDays) && estimatedDays > 0 ? `${estimatedDays} days` : "-"} ({formatDate(order.estimatedDeliveryDate)})
                 </p>
+                <ol className="order-timeline" aria-label={`Order ${order._id} progress`}>
+                  {getOrderTimelineSteps(status).map((step) => (
+                    <li key={step.label} className={`timeline-step ${step.state}`}>
+                      <span className="timeline-dot" aria-hidden="true" />
+                      <span>{step.label}</span>
+                    </li>
+                  ))}
+                </ol>
               </div>
               <div>
                 <p>

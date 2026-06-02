@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { useCart } from "../../context/CartContext";
 import { formatCurrency } from "../../utils/currency";
+import { handleProductImageError } from "../../utils/images";
 import { calculateOrderSummary, FREE_SHIPPING_THRESHOLD, TAX_RATE } from "../../utils/pricing";
 
 function CartPage() {
@@ -50,7 +51,7 @@ function CartPage() {
 
             return (
               <article key={item.product} className="cart-item">
-                <img src={item.image} alt={item.title} />
+                <img src={item.image} alt={item.title} onError={handleProductImageError} />
                 <div className="cart-item-info">
                   <h3>{item.title}</h3>
                   <p>{formatCurrency(item.price)}</p>

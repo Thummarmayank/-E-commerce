@@ -3,8 +3,13 @@ import { createContext, useContext, useMemo, useState } from "react";
 const CartContext = createContext(null);
 
 const loadCart = () => {
-  const saved = localStorage.getItem("mern_shop_cart");
-  return saved ? JSON.parse(saved) : [];
+  try {
+    const saved = localStorage.getItem("mern_shop_cart");
+    return saved ? JSON.parse(saved) : [];
+  } catch (_error) {
+    localStorage.removeItem("mern_shop_cart");
+    return [];
+  }
 };
 
 const parseQty = (value) => {
@@ -100,6 +105,8 @@ function CartProvider({ children }) {
 
   const clearCart = () => persist([]);
 
+  const replaceCart = (nextItems) => persist(Array.isArray(nextItems) ? nextItems : []);
+
   const subtotal = items.reduce((acc, item) => acc + item.price * item.qty, 0);
 
   const value = useMemo(
@@ -109,6 +116,7 @@ function CartProvider({ children }) {
       updateQty,
       removeFromCart,
       clearCart,
+      replaceCart,
       subtotal,
     }),
     [items, subtotal]

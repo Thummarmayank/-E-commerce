@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import api from "../../services/api";
 import { useAuth } from "../../context/AuthContext";
 import { formatCurrency } from "../../utils/currency";
@@ -13,6 +13,8 @@ const INITIAL_FORM = {
   rating: "0",
   numReviews: "0",
 };
+
+const LOW_STOCK_LIMIT = 5;
 
 function AdminPage() {
   const { user } = useAuth();
@@ -29,6 +31,12 @@ function AdminPage() {
       Authorization: `Bearer ${user.token}`,
     },
   };
+
+  const lowStockProducts = useMemo(() => {
+    return products
+      .filter((product) => Number(product.countInStock) <= LOW_STOCK_LIMIT)
+      .sort((a, b) => Number(a.countInStock) - Number(b.countInStock));
+  }, [products]);
 
   const fetchProducts = async () => {
     setLoadingProducts(true);
@@ -133,6 +141,22 @@ function AdminPage() {
       <h1 className="page-title">Admin Product Management</h1>
       <p className="status-text">Only admin accounts can create, edit, or delete catalog products.</p>
 
+      {lowStockProducts.length > 0 && (
+        <section className="admin-alert-card" aria-label="Low stock products">
+          <div>
+            <p className="alert-kicker">Stock needs attention</p>
+            <h2>{lowStockProducts.length} product{lowStockProducts.length > 1 ? "s" : ""} at or below {LOW_STOCK_LIMIT} units</h2>
+          </div>
+          <div className="low-stock-list">
+            {lowStockProducts.slice(0, 4).map((product) => (
+              <button key={product._id} type="button" className="low-stock-chip" onClick={() => startEdit(product)}>
+                {product.title}: {product.countInStock}
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+
       <div className="admin-layout">
         <form className="form-card admin-form" onSubmit={handleSubmit}>
           <h2>{editingId ? "Edit Product" : "Create Product"}</h2>
@@ -234,13 +258,17 @@ function AdminPage() {
             <p className="status-text">Loading products...</p>
           ) : (
             <div className="admin-product-list">
-              {products.map((product) => (
-                <article key={product._id} className="admin-product-item">
+              {products.map((product) => {
+                const isLowStock = Number(product.countInStock) <= LOW_STOCK_LIMIT;
+
+                return (
+                <article key={product._id} className={isLowStock ? "admin-product-item low-stock" : "admin-product-item"}>
                   <div>
                     <h3>{product.title}</h3>
                     <p>
                       {product.category} | {formatCurrency(product.price)} | Stock: {product.countInStock}
                     </p>
+                    {isLowStock && <p className="low-stock-text">Low stock: update inventory soon.</p>}
                   </div>
                   <div className="admin-item-actions">
                     <button type="button" className="button-link secondary" onClick={() => startEdit(product)}>
@@ -251,7 +279,8 @@ function AdminPage() {
                     </button>
                   </div>
                 </article>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>

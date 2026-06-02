@@ -16,7 +16,7 @@ import { calculateOrderSummary, TAX_RATE } from "../../utils/pricing";
 
 function CheckoutPage() {
   const { user } = useAuth();
-  const { items, subtotal, clearCart } = useCart();
+  const { items, subtotal, clearCart, replaceCart } = useCart();
   const navigate = useNavigate();
 
   const { shipping, tax, total } = calculateOrderSummary(subtotal);
@@ -74,6 +74,71 @@ function CheckoutPage() {
     return { ok: true, value: normalized };
   };
 
+  const refreshCartBeforeCheckout = async () => {
+    const refreshedItems = await Promise.all(
+      items.map(async (item) => {
+        try {
+          const { data: product } = await api.get(`/products/${item.product}`);
+          return { item, product, missing: false };
+        } catch (_err) {
+          return { item, product: null, missing: true };
+        }
+      })
+    );
+
+    let changed = false;
+    const unavailableTitles = [];
+    const nextItems = [];
+
+    for (const { item, product, missing } of refreshedItems) {
+      if (missing || !product) {
+        changed = true;
+        unavailableTitles.push(item.title);
+        continue;
+      }
+
+      const latestStock = Math.max(Number(product.countInStock) || 0, 0);
+      if (latestStock < 1) {
+        changed = true;
+        unavailableTitles.push(product.title);
+        continue;
+      }
+
+      const nextQty = Math.min(item.qty, latestStock);
+      const nextItem = {
+        product: product._id,
+        title: product.title,
+        image: product.image,
+        price: product.price,
+        qty: nextQty,
+        countInStock: latestStock,
+      };
+
+      if (
+        item.title !== nextItem.title ||
+        item.image !== nextItem.image ||
+        Number(item.price) !== Number(nextItem.price) ||
+        Number(item.countInStock) !== Number(nextItem.countInStock) ||
+        Number(item.qty) !== Number(nextItem.qty)
+      ) {
+        changed = true;
+      }
+
+      nextItems.push(nextItem);
+    }
+
+    if (changed) {
+      replaceCart(nextItems);
+      const unavailableText = unavailableTitles.length ? ` Removed: ${unavailableTitles.join(", ")}.` : "";
+      return {
+        ok: false,
+        message: `Your cart was updated with latest price and stock. Please review it before placing the order.${unavailableText}`,
+      };
+    }
+
+    return { ok: true, items: nextItems };
+  };
+
   const handleSubmit = async (event) => {
     event.preventDefault();
 
@@ -98,18 +163,28 @@ function CheckoutPage() {
       return;
     }
 
-    setLoading(true);
     setError("");
     setSuccess("");
+    setLoading(true);
 
     try {
+      const refreshedCart = await refreshCartBeforeCheckout();
+      if (!refreshedCart.ok) {
+        setError(refreshedCart.message);
+        return;
+      }
+
+      const checkedItems = refreshedCart.items;
+      const checkedSubtotal = checkedItems.reduce((acc, item) => acc + item.price * item.qty, 0);
+      const { total: checkedTotal } = calculateOrderSummary(checkedSubtotal);
+
       const { data } = await api.post(
         "/orders",
         {
-          items,
+          items: checkedItems,
           shippingAddress: shippingValidation.value,
           paymentMethod: "Cash on Delivery",
-          totalPrice: total,
+          totalPrice: checkedTotal,
         },
         {
           headers: {
