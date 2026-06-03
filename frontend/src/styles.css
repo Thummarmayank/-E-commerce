@@ -1399,12 +1399,10 @@ label {
 
   .admin-sidebar {
     gap: 0.6rem;
-    position: sticky;
-    top: 0;
-    z-index: 30;
+    position: static;
     min-height: auto;
-    max-height: 100dvh;
-    overflow-y: auto;
+    max-height: none;
+    overflow: visible;
   }
 
   .admin-sidebar-nav {
@@ -1751,12 +1749,10 @@ label {
 
   .delivery-sidebar {
     gap: 0.6rem;
-    position: sticky;
-    top: 0;
-    z-index: 30;
+    position: static;
     min-height: auto;
-    max-height: 100dvh;
-    overflow-y: auto;
+    max-height: none;
+    overflow: visible;
   }
 
   .delivery-sidebar-nav {
