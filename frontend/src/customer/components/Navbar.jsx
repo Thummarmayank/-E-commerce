@@ -64,6 +64,7 @@ function Navbar() {
             <>
               <NavLink to="/login">Login</NavLink>
               <NavLink to="/register">Register</NavLink>
+              <NavLink to="/delivery/login">Delivery Partner Login</NavLink>
             </>
           )}
         </nav>

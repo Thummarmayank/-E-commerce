@@ -162,6 +162,9 @@ function RegisterPage() {
       <p className="auth-switch">
         Want to deliver orders? <Link to="/delivery/register">Apply as a rider</Link>
       </p>
+      <p className="auth-switch">
+        Already a delivery partner? <Link to="/delivery/login">Delivery partner login</Link>
+      </p>
     </section>
   );
 }
