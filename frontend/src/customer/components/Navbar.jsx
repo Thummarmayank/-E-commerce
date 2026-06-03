@@ -39,11 +39,11 @@ function Navbar() {
     <header className="header">
       <div className="container nav-wrap">
         <Link to="/" className="brand" aria-label="Nova Mart home">
-          <span className="brand-mark">NOVA MART</span>
-          <span className="brand-sub">Find what you need in minutes</span>
+          <span className="brand-mark">NovaMart</span>
+          <span className="brand-sub">Marketplace</span>
         </Link>
         <nav className="nav-links">
-          <NavLink to="/">Products</NavLink>
+          <NavLink to="/">Shop</NavLink>
           {!isAdmin && !isDeliveryPartner && (
             <NavLink to="/cart" className="cart-link">
               <span>Cart</span>
@@ -64,7 +64,7 @@ function Navbar() {
             <>
               <NavLink to="/login">Login</NavLink>
               <NavLink to="/register">Register</NavLink>
-              <NavLink to="/delivery/login">Rider App</NavLink>
+              <NavLink to="/delivery/login">Delivery</NavLink>
             </>
           )}
         </nav>

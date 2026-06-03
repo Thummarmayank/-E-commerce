@@ -2,7 +2,7 @@
   return (
     <footer className="footer">
       <div className="container footer-wrap">
-        <p>NOVA MART - Fast fashion, tech, and everyday essentials.</p>
+        <p>NovaMart - fashion, tech, accessories, and everyday essentials.</p>
       
       </div>
     </footer>
