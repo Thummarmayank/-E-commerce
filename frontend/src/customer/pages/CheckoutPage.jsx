@@ -5,11 +5,13 @@ import { useCart } from "../../context/CartContext";
 import api from "../../services/api";
 import {
   isValidFullName,
+  isValidHttpUrl,
   isValidPhoneNumber,
   isValidPlace,
   isValidPostalCode,
   normalizePhoneNumber,
   normalizeText,
+  normalizeUrl,
 } from "../../utils/validation";
 import { formatCurrency } from "../../utils/currency";
 import { calculateOrderSummary, TAX_RATE } from "../../utils/pricing";
@@ -28,6 +30,7 @@ function CheckoutPage() {
     postalCode: "",
     country: "",
     phoneNumber: "",
+    mapUrl: "",
   });
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
@@ -45,6 +48,7 @@ function CheckoutPage() {
       postalCode: normalizeText(formData.postalCode),
       country: normalizeText(formData.country),
       phoneNumber: normalizePhoneNumber(formData.phoneNumber),
+      mapUrl: normalizeUrl(formData.mapUrl),
     };
 
     if (!isValidFullName(normalized.fullName)) {
@@ -69,6 +73,10 @@ function CheckoutPage() {
 
     if (!isValidPhoneNumber(normalized.phoneNumber)) {
       return { ok: false, message: "Enter a valid phone number." };
+    }
+
+    if (!isValidHttpUrl(normalized.mapUrl)) {
+      return { ok: false, message: "Enter a valid Google Maps / location link." };
     }
 
     return { ok: true, value: normalized };
@@ -267,6 +275,16 @@ function CheckoutPage() {
                 value={formData.phoneNumber}
                 onChange={handleChange}
                 placeholder="Enter phone number"
+              />
+            </label>
+            <label>
+              Google Maps / Location Link (optional)
+              <input
+                type="url"
+                name="mapUrl"
+                value={formData.mapUrl}
+                onChange={handleChange}
+                placeholder="Paste Google Maps location link"
               />
             </label>
           </div>

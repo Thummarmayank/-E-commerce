@@ -34,10 +34,25 @@ const roundCurrency = (value) => Math.round((value + Number.EPSILON) * 100) / 10
 const normalizeText = (value = "") => value.trim().replace(/\s+/g, " ");
 const normalizeEmail = (value = "") => value.trim().toLowerCase();
 const normalizePhoneNumber = (value = "") => value.trim().replace(/[\s()-]/g, "");
+const normalizeUrl = (value = "") => value.trim();
 const toPlainOrder = (order) => (typeof order?.toObject === "function" ? order.toObject() : order);
 const maskLastTwoDigits = (value = "") => {
   const digits = String(value).replace(/\D/g, "");
   return digits.length >= 2 ? digits.slice(-2) : "";
+};
+
+const isValidHttpUrl = (value = "") => {
+  const normalized = normalizeUrl(value);
+  if (!normalized) {
+    return true;
+  }
+
+  try {
+    const parsed = new URL(normalized);
+    return parsed.protocol === "http:" || parsed.protocol === "https:";
+  } catch (_error) {
+    return false;
+  }
 };
 
 const aggregateQtyByProduct = (items) => {
@@ -65,6 +80,7 @@ const validateShippingAddress = (shippingAddress) => {
     postalCode: normalizeText(shippingAddress?.postalCode),
     country: normalizeText(shippingAddress?.country),
     phoneNumber: normalizePhoneNumber(shippingAddress?.phoneNumber),
+    mapUrl: normalizeUrl(shippingAddress?.mapUrl),
   };
 
   if (!sanitized.fullName || !sanitized.address || !sanitized.city || !sanitized.postalCode || !sanitized.country || !sanitized.phoneNumber) {
@@ -93,6 +109,10 @@ const validateShippingAddress = (shippingAddress) => {
 
   if (!PHONE_NUMBER_PATTERN.test(sanitized.phoneNumber)) {
     return { ok: false, message: "Enter a valid phone number." };
+  }
+
+  if (!isValidHttpUrl(sanitized.mapUrl)) {
+    return { ok: false, message: "Enter a valid Google Maps / location link." };
   }
 
   return { ok: true, value: sanitized };

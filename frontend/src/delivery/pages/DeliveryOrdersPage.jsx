@@ -48,6 +48,10 @@ const buildDeliveryAddressText = (shippingAddress) => {
 };
 
 const buildMapUrl = (shippingAddress) => {
+  if (shippingAddress?.mapUrl) {
+    return shippingAddress.mapUrl;
+  }
+
   const addressText = buildDeliveryAddressText(shippingAddress);
   return addressText ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addressText)}` : "";
 };
@@ -245,6 +249,7 @@ function DeliveryOrdersPage() {
                         Drop address: {deliveryAddress || "-"}
                       </p>
                       <p>Country: {order.shippingAddress?.country || "-"}</p>
+                      {order.shippingAddress?.mapUrl && <p className="status-text">Exact map location added by customer.</p>}
                       <p>Payment: {order.paymentMethod}</p>
                     </div>
                   </div>

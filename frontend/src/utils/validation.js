@@ -10,6 +10,7 @@ const normalizeText = (value = "") => value.trim().replace(/\s+/g, " ");
 const normalizeEmail = (value = "") => value.trim().toLowerCase();
 const normalizePhoneNumber = (value = "") => value.trim().replace(/[\s()-]/g, "");
 const normalizeVehicleNumber = (value = "") => value.trim().toUpperCase().replace(/\s+/g, " ");
+const normalizeUrl = (value = "") => value.trim();
 
 const isValidAddress = (value = "") => ADDRESS_PATTERN.test(normalizeText(value));
 const isValidEmail = (value = "") => EMAIL_PATTERN.test(normalizeEmail(value));
@@ -18,11 +19,25 @@ const isValidPlace = (value = "") => PLACE_PATTERN.test(normalizeText(value));
 const isValidPostalCode = (value = "") => POSTAL_CODE_PATTERN.test(normalizeText(value));
 const isValidPhoneNumber = (value = "") => PHONE_NUMBER_PATTERN.test(normalizePhoneNumber(value));
 const isValidVehicleNumber = (value = "") => VEHICLE_NUMBER_PATTERN.test(normalizeVehicleNumber(value));
+const isValidHttpUrl = (value = "") => {
+  const normalized = normalizeUrl(value);
+  if (!normalized) {
+    return true;
+  }
+
+  try {
+    const parsed = new URL(normalized);
+    return parsed.protocol === "http:" || parsed.protocol === "https:";
+  } catch (_error) {
+    return false;
+  }
+};
 
 export {
   isValidAddress,
   isValidEmail,
   isValidFullName,
+  isValidHttpUrl,
   isValidPhoneNumber,
   isValidPlace,
   isValidPostalCode,
@@ -30,5 +45,6 @@ export {
   normalizeEmail,
   normalizePhoneNumber,
   normalizeText,
+  normalizeUrl,
   normalizeVehicleNumber,
 };

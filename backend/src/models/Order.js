@@ -146,6 +146,7 @@ const orderSchema = new mongoose.Schema(
       postalCode: { type: String, required: true, trim: true },
       country: { type: String, required: true, trim: true },
       phoneNumber: { type: String, trim: true, default: "" },
+      mapUrl: { type: String, trim: true, default: "" },
     },
     paymentMethod: {
       type: String,
