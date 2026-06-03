@@ -32,6 +32,26 @@ const getAssignmentClassName = (status) => {
   return "status-badge processing";
 };
 
+const buildDeliveryAddressText = (shippingAddress) => {
+  if (!shippingAddress) {
+    return "";
+  }
+
+  return [
+    shippingAddress.address,
+    shippingAddress.city,
+    shippingAddress.postalCode,
+    shippingAddress.country,
+  ]
+    .filter(Boolean)
+    .join(", ");
+};
+
+const buildMapUrl = (shippingAddress) => {
+  const addressText = buildDeliveryAddressText(shippingAddress);
+  return addressText ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addressText)}` : "";
+};
+
 function DeliveryOrdersPage() {
   const { refreshUser, user } = useAuth();
   const [orders, setOrders] = useState([]);
@@ -198,6 +218,8 @@ function DeliveryOrdersPage() {
             const itemCount = order.items.reduce((total, item) => total + item.qty, 0);
             const canRespond = assignmentStatus === "assigned";
             const canComplete = assignmentStatus === "accepted" && ["Accepted", "Paid", "Shipped"].includes(order.status);
+            const deliveryAddress = buildDeliveryAddressText(order.shippingAddress);
+            const mapUrl = buildMapUrl(order.shippingAddress);
 
             return (
               <article key={order._id} className="delivery-order-card">
@@ -220,7 +242,7 @@ function DeliveryOrdersPage() {
                     </div>
                     <div>
                       <p>
-                        Drop address: {order.shippingAddress?.address || "-"}, {order.shippingAddress?.city || "-"} {order.shippingAddress?.postalCode || ""}
+                        Drop address: {deliveryAddress || "-"}
                       </p>
                       <p>Country: {order.shippingAddress?.country || "-"}</p>
                       <p>Payment: {order.paymentMethod}</p>
@@ -250,6 +272,11 @@ function DeliveryOrdersPage() {
                 </div>
 
                 <div className="delivery-order-actions">
+                  {mapUrl && (
+                    <a className="button-link map-action" href={mapUrl} target="_blank" rel="noreferrer">
+                      Open Map
+                    </a>
+                  )}
                   <button type="button" onClick={() => respondToAssignment(order._id, "accept")} disabled={!canRespond || actingOrderId === order._id}>
                     Accept Order
                   </button>

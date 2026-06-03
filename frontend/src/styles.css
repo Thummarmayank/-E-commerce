@@ -1713,6 +1713,11 @@ label {
   gap: 0.5rem;
 }
 
+.map-action {
+  background: #2874f0;
+  color: #fff;
+}
+
 @media (max-width: 980px) {
   .delivery-shell,
   .delivery-order-card,
