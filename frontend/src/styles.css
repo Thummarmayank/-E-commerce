@@ -1742,7 +1742,7 @@ label {
   }
 }
 
-@media (max-width: 940px) {
+@media (max-width: 980px) {
   .delivery-shell {
     grid-template-columns: 1fr;
   }
