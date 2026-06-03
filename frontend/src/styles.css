@@ -1283,12 +1283,17 @@ label {
 }
 
 .admin-sidebar {
+  position: sticky;
+  top: 0;
+  min-height: 100vh;
+  max-height: 100vh;
   background: #0f2e36;
   color: #d6edf0;
   padding: 1.2rem 0.9rem;
   display: flex;
   flex-direction: column;
   gap: 0.85rem;
+  overflow-y: auto;
 }
 
 .admin-brand {
@@ -1394,6 +1399,10 @@ label {
 
   .admin-sidebar {
     gap: 0.6rem;
+    position: static;
+    min-height: auto;
+    max-height: none;
+    overflow: visible;
   }
 
   .admin-sidebar-nav {
