@@ -40,25 +40,6 @@ const sampleProducts = [
   },
 ];
 
-const syncSampleProductPrices = async () => {
-  const results = await Promise.all(
-    sampleProducts.map(({ title, price }) =>
-      Product.updateOne(
-        { title },
-        {
-          $set: { price },
-        }
-      )
-    )
-  );
-
-  const updatedCount = results.reduce((count, result) => count + (result.modifiedCount || 0), 0);
-
-  if (updatedCount > 0) {
-    console.log(`Bootstrap: synced ${updatedCount} sample product prices to INR`);
-  }
-};
-
 const bootstrapDemoData = async () => {
   const adminEmail = (process.env.ADMIN_EMAIL || "admin@novamart.com").trim().toLowerCase();
   const adminPassword = process.env.ADMIN_PASSWORD || "admin123";
@@ -100,10 +81,7 @@ const bootstrapDemoData = async () => {
   if (productCount === 0) {
     await Product.insertMany(sampleProducts);
     console.log(`Bootstrap: inserted ${sampleProducts.length} sample products`);
-    return;
   }
-
-  await syncSampleProductPrices();
 };
 
 export default bootstrapDemoData;
