@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { LoaderCircle, MessageCircle, Mic, Send, X } from "lucide-react";
+import { ArrowRight, LoaderCircle, MessageCircle, Mic, Send, X } from "lucide-react";
 import api from "../../services/api";
 import { formatCurrency } from "../../utils/currency";
 import { handleProductImageError } from "../../utils/images";
@@ -118,6 +118,11 @@ function ProductAssistant() {
                     </span>
                   </Link>
                 ))}
+                {message.action && (
+                  <Link to={message.action.href} className="assistant-action" onClick={close}>
+                    {message.action.label}<ArrowRight size={16} aria-hidden="true" />
+                  </Link>
+                )}
               </div>
             ))}
             {busy && <p className="assistant-thinking"><LoaderCircle size={16} className="assistant-spinner" aria-hidden="true" /> Checking products...</p>}

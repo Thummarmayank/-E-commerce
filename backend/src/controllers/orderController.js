@@ -242,7 +242,7 @@ const decrementStockForItems = async (items) => {
     const updated = await Product.findOneAndUpdate(
       { _id: productId, countInStock: { $gte: qty } },
       { $inc: { countInStock: -qty } },
-      { new: true }
+      { returnDocument: "after" }
     );
 
     if (!updated) {

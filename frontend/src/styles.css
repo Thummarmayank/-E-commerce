@@ -1769,6 +1769,21 @@ label {
   color: var(--muted);
 }
 
+.assistant-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.65rem;
+  color: var(--brand-strong);
+  font-size: 0.84rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.assistant-action:hover {
+  text-decoration: underline;
+}
+
 .assistant-thinking {
   display: flex;
   align-items: center;
