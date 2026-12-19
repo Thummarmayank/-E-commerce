@@ -4,6 +4,7 @@ import Product from "../models/Product.js";
 import User from "../models/User.js";
 
 const catalogSeedId = "sample-catalog-120-v1";
+const removedGroceryCatalogIds = ["dummyjson:16", "dummyjson:17", "dummyjson:18", "dummyjson:19", "dummyjson:20", "dummyjson:21"];
 
 const sampleProducts = [
   {
@@ -105,6 +106,14 @@ const bootstrapDemoData = async () => {
       { upsert: true }
     );
     console.log(`Bootstrap: inserted ${result.upsertedCount} catalog products`);
+  }
+
+  const removedGroceries = await Product.deleteMany({
+    catalogId: { $in: removedGroceryCatalogIds },
+    category: "Groceries",
+  });
+  if (removedGroceries.deletedCount > 0) {
+    console.log(`Bootstrap: removed ${removedGroceries.deletedCount} grocery catalog products`);
   }
 };
 

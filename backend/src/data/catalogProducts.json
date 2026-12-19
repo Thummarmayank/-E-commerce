@@ -33,17 +33,6 @@
     "numReviews": 3
   },
   {
-    "catalogId": "dummyjson:16",
-    "title": "Apple",
-    "description": "Fresh and crisp apples, perfect for snacking or incorporating into various recipes.",
-    "price": 169,
-    "category": "Groceries",
-    "image": "https://cdn.dummyjson.com/product-images/groceries/apple/thumbnail.webp",
-    "countInStock": 8,
-    "rating": 4.19,
-    "numReviews": 3
-  },
-  {
     "catalogId": "dummyjson:43",
     "title": "Decoration Swing",
     "description": "The Decoration Swing is a charming addition to your home decor. Crafted with intricate details, it adds a touch of elegance and whimsy to any room.",
@@ -294,17 +283,6 @@
     "image": "https://cdn.dummyjson.com/product-images/furniture/annibale-colombo-sofa/thumbnail.webp",
     "countInStock": 60,
     "rating": 3.92,
-    "numReviews": 3
-  },
-  {
-    "catalogId": "dummyjson:17",
-    "title": "Beef Steak",
-    "description": "High-quality beef steak, great for grilling or cooking to your preferred level of doneness.",
-    "price": 1104,
-    "category": "Groceries",
-    "image": "https://cdn.dummyjson.com/product-images/groceries/beef-steak/thumbnail.webp",
-    "countInStock": 86,
-    "rating": 4.47,
     "numReviews": 3
   },
   {
@@ -561,17 +539,6 @@
     "numReviews": 3
   },
   {
-    "catalogId": "dummyjson:18",
-    "title": "Cat Food",
-    "description": "Nutritious cat food formulated to meet the dietary needs of your feline friend.",
-    "price": 764,
-    "category": "Groceries",
-    "image": "https://cdn.dummyjson.com/product-images/groceries/cat-food/thumbnail.webp",
-    "countInStock": 46,
-    "rating": 3.13,
-    "numReviews": 3
-  },
-  {
     "catalogId": "dummyjson:45",
     "title": "House Showpiece Plant",
     "description": "The House Showpiece Plant is an artificial plant that brings a touch of nature to your home without the need for maintenance. It adds greenery and style to any space.",
@@ -825,17 +792,6 @@
     "numReviews": 3
   },
   {
-    "catalogId": "dummyjson:19",
-    "title": "Chicken Meat",
-    "description": "Fresh and tender chicken meat, suitable for various culinary preparations.",
-    "price": 849,
-    "category": "Groceries",
-    "image": "https://cdn.dummyjson.com/product-images/groceries/chicken-meat/thumbnail.webp",
-    "countInStock": 97,
-    "rating": 3.19,
-    "numReviews": 3
-  },
-  {
     "catalogId": "dummyjson:46",
     "title": "Plant Pot",
     "description": "The Plant Pot is a stylish container for your favorite plants. With a sleek design, it complements your indoor or outdoor garden, adding a modern touch to your plant display.",
@@ -1056,17 +1012,6 @@
     "numReviews": 3
   },
   {
-    "catalogId": "dummyjson:20",
-    "title": "Cooking Oil",
-    "description": "Versatile cooking oil suitable for frying, sautéing, and various culinary applications.",
-    "price": 424,
-    "category": "Groceries",
-    "image": "https://cdn.dummyjson.com/product-images/groceries/cooking-oil/thumbnail.webp",
-    "countInStock": 10,
-    "rating": 4.8,
-    "numReviews": 3
-  },
-  {
     "catalogId": "dummyjson:47",
     "title": "Table Lamp",
     "description": "The Table Lamp is a functional and decorative lighting solution for your living space. With a modern design, it provides both ambient and task lighting, enhancing the atmosphere.",
@@ -1251,17 +1196,6 @@
     "image": "https://cdn.dummyjson.com/product-images/womens-watches/women's-wrist-watch/thumbnail.webp",
     "countInStock": 12,
     "rating": 3.52,
-    "numReviews": 3
-  },
-  {
-    "catalogId": "dummyjson:21",
-    "title": "Cucumber",
-    "description": "Crisp and hydrating cucumbers, ideal for salads, snacks, or as a refreshing side.",
-    "price": 127,
-    "category": "Groceries",
-    "image": "https://cdn.dummyjson.com/product-images/groceries/cucumber/thumbnail.webp",
-    "countInStock": 84,
-    "rating": 4.07,
     "numReviews": 3
   },
   {
