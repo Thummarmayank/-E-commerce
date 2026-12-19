@@ -48,6 +48,16 @@ test("drops AI suggestions above the shopper's budget", () => {
   assert.deepEqual(result.products, []);
 });
 
+test("drops AI suggestions above a budget written as amount then currency", () => {
+  const result = buildCatalogReply({
+    products,
+    request: "1000 rs item",
+    reply: { message: "Try these shoes.", productIds: ["in-stock"], unavailableProductId: null },
+  });
+  assert.deepEqual(result.products, []);
+  assert.match(result.message, /couldn't find a matching in-stock product under Rs 1,000/);
+});
+
 test("drops AI shoe suggestions for the wrong gender", () => {
   const result = buildCatalogReply({
     products,

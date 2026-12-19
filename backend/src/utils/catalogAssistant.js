@@ -1,4 +1,5 @@
 import OpenAI from "openai";
+import { parseBudget } from "./parseBudget.js";
 import { requestedShoeCategories } from "./recommendProducts.js";
 
 const replySchema = {
@@ -13,8 +14,7 @@ const replySchema = {
 };
 
 const buildCatalogReply = ({ products, reply, request = "" }) => {
-  const budgetMatch = request.match(/(?:under|below|less than|up to|within|budget(?: of)?)\s*(?:rs\.?|inr|₹)?\s*([\d,]+)/i);
-  const maxPrice = budgetMatch ? Number(budgetMatch[1].replaceAll(",", "")) : null;
+  const { maxPrice } = parseBudget(request);
   const shoeCategories = requestedShoeCategories(request.toLowerCase().replace(/[^a-z0-9\s]/g, " "));
   const byId = new Map(products.map((product) => [String(product._id), product]));
   const unavailable = byId.get(reply.unavailableProductId);
@@ -31,6 +31,8 @@ const buildCatalogReply = ({ products, reply, request = "" }) => {
       ? suggestions.length
         ? `${verifiedUnavailable.title} is out of stock. Here are available alternatives.`
         : `${verifiedUnavailable.title} is out of stock. I couldn't find a similar item in stock.`
+      : maxPrice !== null && reply.productIds.length > 0 && !suggestions.length
+        ? `I couldn't find a matching in-stock product under Rs ${maxPrice.toLocaleString("en-IN")}.`
       : reply.message.trim().slice(0, 600) || "Tell me a little more about what you need.",
     products: suggestions,
     unavailable: verifiedUnavailable,

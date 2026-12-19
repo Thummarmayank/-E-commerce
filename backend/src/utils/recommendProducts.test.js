@@ -31,6 +31,25 @@ test("keeps suggestions within the requested price", () => {
   assert.deepEqual(result.products, []);
 });
 
+test("handles a price-only request with currency after the amount", () => {
+  const result = recommendProducts(products, "I an nee and 1000 rs item");
+  assert.ok(result.products.length);
+  assert.ok(result.products.every((product) => product.price <= 1000 && product.countInStock > 0));
+  assert.match(result.message, /under Rs 1,000/);
+});
+
+test("handles a misspelled budget request", () => {
+  const result = recommendProducts(products, "Andeer 1000 item");
+  assert.ok(result.products.length);
+  assert.ok(result.products.every((product) => product.price <= 1000));
+});
+
+test("does not suggest unrelated expensive products when nothing fits the budget", () => {
+  const result = recommendProducts(products, "item under 100");
+  assert.deepEqual(result.products, []);
+  assert.match(result.message, /couldn't find available products under Rs 100/);
+});
+
 test("does not confuse a phone charger with a vehicle", () => {
   const result = recommendProducts(products, "charger");
   assert.equal(result.products[0]._id, "6");

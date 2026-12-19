@@ -1,9 +1,10 @@
 import Fuse from "fuse.js";
+import { parseBudget } from "./parseBudget.js";
 
 const STOP_WORDS = new Set([
   "a", "an", "and", "any", "are", "available", "buy", "can", "do", "find", "for", "have",
   "i", "in", "is", "item", "looking", "me", "my", "need", "of", "please", "product",
-  "recommend", "show", "some", "something", "suggest", "the", "to", "want", "with", "you",
+  "nee", "recommend", "show", "some", "something", "suggest", "the", "to", "want", "with", "you",
 ]);
 
 const NEEDS = [
@@ -26,13 +27,25 @@ const requestedShoeCategories = (request) => {
 };
 
 const recommendProducts = (products, query) => {
-  const budgetMatch = query.match(/(?:under|below|less than|up to|within|budget(?: of)?)\s*(?:rs\.?|inr|₹)?\s*([\d,]+)/i);
-  const maxPrice = budgetMatch ? Number(budgetMatch[1].replaceAll(",", "")) : null;
-  const request = normalize(query.replace(/(?:under|below|less than|up to|within|budget(?: of)?)\s*(?:rs\.?|inr|₹)?\s*[\d,]+/gi, ""));
+  const { maxPrice, request: requestWithoutBudget } = parseBudget(query);
+  const request = normalize(requestWithoutBudget);
   const terms = [...new Set(request.split(" ").filter((word) => word.length > 2 && !STOP_WORDS.has(word)))];
   const needTerms = NEEDS.filter(({ pattern }) => pattern.test(request)).flatMap(({ terms: aliases }) => aliases);
 
   if (!terms.length && !needTerms.length) {
+    if (maxPrice !== null) {
+      const affordable = products
+        .filter((product) => Number(product.countInStock) > 0 && Number(product.price) <= maxPrice)
+        .sort((a, b) => Number(a.price) - Number(b.price) || a.title.localeCompare(b.title))
+        .slice(0, 3);
+      return {
+        message: affordable.length
+          ? `Here are available products under Rs ${maxPrice.toLocaleString("en-IN")}. Tell me a category to narrow them down.`
+          : `I couldn't find available products under Rs ${maxPrice.toLocaleString("en-IN")}.`,
+        products: affordable,
+        unavailable: null,
+      };
+    }
     return { message: "Tell me what product you need or what you want it for.", products: [], unavailable: null };
   }
 
