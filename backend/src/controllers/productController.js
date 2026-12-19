@@ -1,4 +1,5 @@
 import Product from "../models/Product.js";
+import { recommendProducts } from "../utils/recommendProducts.js";
 
 const buildSort = (sort) => {
   switch (sort) {
@@ -77,6 +78,16 @@ const getProducts = async (req, res) => {
 const getCategories = async (_req, res) => {
   const categories = await Product.distinct("category");
   return res.status(200).json(categories.sort());
+};
+
+const getRecommendations = async (req, res) => {
+  const query = String(req.query.q || "").trim();
+  if (!query || query.length > 250) {
+    return res.status(400).json({ message: "Enter a request of up to 250 characters" });
+  }
+
+  const products = await Product.find().select("title description category price image countInStock").lean();
+  return res.status(200).json(recommendProducts(products, query));
 };
 
 const getProductById = async (req, res) => {
@@ -215,5 +226,6 @@ export {
   getCategories,
   getProductById,
   getProducts,
+  getRecommendations,
   updateProduct,
 };
