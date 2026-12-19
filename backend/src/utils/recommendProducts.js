@@ -18,6 +18,13 @@ const NEEDS = [
 
 const normalize = (value) => value.toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
 
+const requestedShoeCategories = (request) => {
+  if (!/\b(?:shoes?|sneakers?|footwear|running|jogging)\b/.test(request)) return null;
+  const forMen = /\b(?:men|mens|man|male)\b/.test(request);
+  const forWomen = /\b(?:women|womens|woman|female|ladies|lady)\b/.test(request);
+  return ["footwear", ...(!forWomen || forMen ? ["mens shoes"] : []), ...(!forMen || forWomen ? ["womens shoes"] : [])];
+};
+
 const recommendProducts = (products, query) => {
   const budgetMatch = query.match(/(?:under|below|less than|up to|within|budget(?: of)?)\s*(?:rs\.?|inr|₹)?\s*([\d,]+)/i);
   const maxPrice = budgetMatch ? Number(budgetMatch[1].replaceAll(",", "")) : null;
@@ -34,9 +41,7 @@ const recommendProducts = (products, query) => {
     ? ["smartphones"]
     : isPhoneAccessory
       ? ["mobile accessories"]
-      : /shoes|sneakers|footwear|running|jogging/.test(request)
-        ? ["footwear", "mens shoes", "womens shoes"]
-        : null;
+      : requestedShoeCategories(request);
   const candidates = requestedCategories
     ? products.filter((product) => requestedCategories.includes(normalize(product.category)))
     : products;
@@ -105,4 +110,4 @@ const recommendProducts = (products, query) => {
   };
 };
 
-export { recommendProducts };
+export { recommendProducts, requestedShoeCategories };

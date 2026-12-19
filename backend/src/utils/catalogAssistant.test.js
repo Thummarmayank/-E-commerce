@@ -6,6 +6,8 @@ const products = [
   { _id: "sold-out", title: "White Sneakers", category: "Footwear", description: "Everyday shoes", price: 2999, countInStock: 0 },
   { _id: "in-stock", title: "Running Shoes", category: "Footwear", description: "Light running shoes", price: 2499, countInStock: 5 },
   { _id: "unrelated", title: "Coffee Mug", category: "Kitchen", description: "Ceramic mug", price: 399, countInStock: 8 },
+  { _id: "womens", title: "Red Shoes", category: "Womens Shoes", description: "Comfortable shoes", price: 2499, countInStock: 5 },
+  { _id: "mens", title: "Black Shoes", category: "Mens Shoes", description: "Comfortable shoes", price: 2499, countInStock: 5 },
 ];
 
 test("validates AI product IDs against live stock and category", () => {
@@ -44,4 +46,13 @@ test("drops AI suggestions above the shopper's budget", () => {
     reply: { message: "Try these shoes.", productIds: ["in-stock"], unavailableProductId: null },
   });
   assert.deepEqual(result.products, []);
+});
+
+test("drops AI shoe suggestions for the wrong gender", () => {
+  const result = buildCatalogReply({
+    products,
+    request: "men shoes",
+    reply: { message: "Try these shoes.", productIds: ["womens", "mens"], unavailableProductId: null },
+  });
+  assert.deepEqual(result.products.map((product) => product._id), ["mens"]);
 });

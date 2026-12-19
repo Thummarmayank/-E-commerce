@@ -10,6 +10,8 @@ const products = [
   { _id: "5", title: "Everyday Shoes", category: "Footwear", description: "Casual shoes", price: 500, countInStock: 3 },
   { _id: "6", title: "Phone Charger", category: "Mobile Accessories", description: "Fast charging adapter", price: 700, countInStock: 5 },
   { _id: "7", title: "Charger SXT RWD", category: "Vehicle", description: "Sports car", price: 500000, countInStock: 2 },
+  { _id: "8", title: "Red Shoes", category: "Womens Shoes", description: "Comfortable shoes", price: 2500, countInStock: 4 },
+  { _id: "9", title: "Black Shoes", category: "Mens Shoes", description: "Comfortable shoes", price: 2500, countInStock: 4 },
 ];
 
 test("recommends an available product for a stated need", () => {
@@ -43,4 +45,13 @@ test("suggests charging accessories for a low battery", () => {
 test("does not invent a suggestion for unrelated text", () => {
   const result = recommendProducts(products, "hello");
   assert.deepEqual(result.products, []);
+});
+
+test("keeps gendered shoe suggestions in the requested category", () => {
+  const mens = recommendProducts(products, "men shoes");
+  const womens = recommendProducts(products, "women shoes");
+  assert.ok(mens.products.length);
+  assert.ok(womens.products.length);
+  assert.equal(mens.products.some((product) => product.category === "Womens Shoes"), false);
+  assert.equal(womens.products.some((product) => product.category === "Mens Shoes"), false);
 });
