@@ -14,6 +14,7 @@ function ProductAssistant() {
   const [busy, setBusy] = useState(false);
   const [listening, setListening] = useState(false);
   const [voiceError, setVoiceError] = useState("");
+  const [answerMode, setAnswerMode] = useState("");
   const recognitionRef = useRef(null);
   const endRef = useRef(null);
   const busyRef = useRef(false);
@@ -33,11 +34,13 @@ function ProductAssistant() {
     setBusy(true);
     setInput("");
     setVoiceError("");
+    const history = messages.slice(-6).map((message) => ({ role: message.role, text: message.text || message.message }));
     setMessages((current) => [...current, { role: "user", text: request }]);
 
     try {
-      const { data } = await api.get("/products/recommendations", { params: { q: request } });
+      const { data } = await api.post("/products/chat", { message: request, history });
       setMessages((current) => [...current, { role: "assistant", ...data }]);
+      setAnswerMode(data.mode);
     } catch (error) {
       setMessages((current) => [...current, {
         role: "assistant",
@@ -94,7 +97,7 @@ function ProductAssistant() {
           <header className="assistant-header">
             <div>
               <strong>Product assistant</strong>
-              <span>NovaMart</span>
+              <span>{answerMode === "catalog" ? "Catalog search" : "NovaMart"}</span>
             </div>
             <button type="button" className="assistant-icon-button" onClick={close} aria-label="Close product assistant" title="Close">
               <X size={20} aria-hidden="true" />

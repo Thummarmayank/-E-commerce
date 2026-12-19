@@ -140,6 +140,7 @@ This repo includes a root `render.yaml` blueprint configured for the `backend/` 
 MONGODB_URI=your_mongodb_connection_string
 FRONTEND_URLS=https://your-site-name.netlify.app
 JWT_SECRET=your_strong_random_secret
+OPENAI_API_KEY=your_openai_api_key
 ```
 
 4. Deploy the API and confirm the health endpoint works:
@@ -147,6 +148,8 @@ JWT_SECRET=your_strong_random_secret
 ```bash
 https://your-render-service.onrender.com/api/health
 ```
+
+The store assistant uses the server-side `OPENAI_API_KEY` to answer from the current product catalog. Set it in the Render service environment; never add the key to the frontend or repository. Without a key, the assistant uses catalog search. `OPENAI_MODEL` is optional and defaults to `gpt-6-luna`.
 
 ### Connect Both
 

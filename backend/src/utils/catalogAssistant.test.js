@@ -1,0 +1,47 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { askCatalogAssistant, buildCatalogReply } from "./catalogAssistant.js";
+
+const products = [
+  { _id: "sold-out", title: "White Sneakers", category: "Footwear", description: "Everyday shoes", price: 2999, countInStock: 0 },
+  { _id: "in-stock", title: "Running Shoes", category: "Footwear", description: "Light running shoes", price: 2499, countInStock: 5 },
+  { _id: "unrelated", title: "Coffee Mug", category: "Kitchen", description: "Ceramic mug", price: 399, countInStock: 8 },
+];
+
+test("validates AI product IDs against live stock and category", () => {
+  const result = buildCatalogReply({
+    products,
+    reply: {
+      message: "Try these.",
+      productIds: ["sold-out", "made-up", "unrelated", "in-stock"],
+      unavailableProductId: "sold-out",
+    },
+  });
+  assert.equal(result.unavailable._id, "sold-out");
+  assert.deepEqual(result.products.map((product) => product._id), ["in-stock"]);
+  assert.match(result.message, /out of stock/);
+});
+
+test("sends current catalog and conversation to the model", async () => {
+  let request;
+  const client = { responses: { create: async (value) => {
+    request = value;
+    return { status: "completed", output_text: JSON.stringify({ message: "The running shoes fit your request.", productIds: ["in-stock"], unavailableProductId: null }) };
+  } } };
+  const result = await askCatalogAssistant({ message: "I need shoes", history: [{ role: "user", text: "For running" }], products, client });
+  assert.equal(result.products[0]._id, "in-stock");
+  assert.equal(result.mode, "ai");
+  assert.equal(request.store, false);
+  assert.equal(request.text.format.type, "json_schema");
+  assert.match(request.input, /For running/);
+  assert.match(request.input, /"inStock":false/);
+});
+
+test("drops AI suggestions above the shopper's budget", () => {
+  const result = buildCatalogReply({
+    products,
+    request: "shoes under Rs 1000",
+    reply: { message: "Try these shoes.", productIds: ["in-stock"], unavailableProductId: null },
+  });
+  assert.deepEqual(result.products, []);
+});
