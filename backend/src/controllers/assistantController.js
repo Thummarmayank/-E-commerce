@@ -1,5 +1,6 @@
 import Product from "../models/Product.js";
 import { askCatalogAssistant } from "../utils/catalogAssistant.js";
+import { askGeminiCatalogAssistant } from "../utils/geminiCatalogAssistant.js";
 import { recommendProducts } from "../utils/recommendProducts.js";
 
 const chatWithCatalog = async (req, res) => {
@@ -14,6 +15,14 @@ const chatWithCatalog = async (req, res) => {
       ).map(({ role, text }) => ({ role, text }))
     : [];
   const products = await Product.find().select("title description category price image countInStock").lean();
+
+  if (process.env.GEMINI_API_KEY) {
+    try {
+      return res.status(200).json(await askGeminiCatalogAssistant({ message, history, products }));
+    } catch (error) {
+      console.error("Gemini catalog request failed:", error.status || error.message);
+    }
+  }
 
   if (process.env.OPENAI_API_KEY) {
     try {

@@ -141,6 +141,7 @@ MONGODB_URI=your_mongodb_connection_string
 FRONTEND_URLS=https://your-site-name.netlify.app
 JWT_SECRET=your_strong_random_secret
 OPENAI_API_KEY=your_openai_api_key
+GEMINI_API_KEY=your_gemini_api_key
 ```
 
 4. Deploy the API and confirm the health endpoint works:
@@ -149,7 +150,7 @@ OPENAI_API_KEY=your_openai_api_key
 https://your-render-service.onrender.com/api/health
 ```
 
-The store assistant uses the server-side `OPENAI_API_KEY` to answer from the current product catalog. Set it in the Render service environment; never add the key to the frontend or repository. Without a key, the assistant uses catalog search. `OPENAI_MODEL` is optional and defaults to `gpt-6-luna`.
+The store assistant uses the current product catalog with Gemini or OpenAI. Set `GEMINI_API_KEY` in the Render service environment to use Gemini's free tier if your project is eligible. If both keys are set, Gemini is tried first. Without a working AI key, the assistant uses catalog search. Never add keys to the frontend or repository. `GEMINI_MODEL` defaults to `gemini-3.5-flash-lite`; `OPENAI_MODEL` defaults to `gpt-6-luna`.
 
 ### Connect Both
 

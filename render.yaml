@@ -19,5 +19,7 @@
         generateValue: true
       - key: OPENAI_API_KEY
         sync: false
+      - key: GEMINI_API_KEY
+        sync: false
       - key: FRONTEND_URLS
         sync: false
