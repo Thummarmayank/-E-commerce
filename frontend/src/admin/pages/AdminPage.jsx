@@ -46,7 +46,12 @@ function AdminPage() {
       const { data } = await api.get("/products", {
         params: { page: 1, limit: 100, sort: "latest" },
       });
-      setProducts(data.products || []);
+      const remainingPages = await Promise.all(
+        Array.from({ length: Math.max((data.pages || 1) - 1, 0) }, (_, index) =>
+          api.get("/products", { params: { page: index + 2, limit: 100, sort: "latest" } })
+        )
+      );
+      setProducts([...(data.products || []), ...remainingPages.flatMap(({ data: page }) => page.products || [])]);
     } catch (err) {
       setError(err.response?.data?.message || "Failed to load products");
     } finally {

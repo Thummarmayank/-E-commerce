@@ -1,5 +1,9 @@
+import { readFile } from "node:fs/promises";
+import mongoose from "mongoose";
 import Product from "../models/Product.js";
 import User from "../models/User.js";
+
+const catalogSeedId = "sample-catalog-120-v1";
 
 const sampleProducts = [
   {
@@ -81,6 +85,26 @@ const bootstrapDemoData = async () => {
   if (productCount === 0) {
     await Product.insertMany(sampleProducts);
     console.log(`Bootstrap: inserted ${sampleProducts.length} sample products`);
+  }
+
+  const catalogSeeds = mongoose.connection.db.collection("catalog_seeds");
+  if (!(await catalogSeeds.findOne({ _id: catalogSeedId }))) {
+    const catalog = JSON.parse(await readFile(new URL("../data/catalogProducts.json", import.meta.url), "utf8"));
+    const result = await Product.bulkWrite(
+      catalog.map((product) => ({
+        updateOne: {
+          filter: { catalogId: product.catalogId },
+          update: { $setOnInsert: product },
+          upsert: true,
+        },
+      }))
+    );
+    await catalogSeeds.updateOne(
+      { _id: catalogSeedId },
+      { $setOnInsert: { seededAt: new Date() } },
+      { upsert: true }
+    );
+    console.log(`Bootstrap: inserted ${result.upsertedCount} catalog products`);
   }
 };
 
