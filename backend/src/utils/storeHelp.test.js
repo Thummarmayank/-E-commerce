@@ -15,6 +15,18 @@ test("explains how to place an order", () => {
   assert.match(reply.message, /Cash on Delivery/);
 });
 
+test("understands a misspelled how-to-buy question", () => {
+  const reply = answerStoreQuestion("how to by");
+  assert.equal(reply.mode, "help");
+  assert.match(reply.message, /add it to your cart/);
+});
+
+test("does not invent a reason for a cancelled order with misspellings", () => {
+  const reply = answerStoreQuestion("why my oeder cancle");
+  assert.equal(reply.action.href, "/orders");
+  assert.match(reply.message, /can't see why/);
+});
+
 test("points delivery and tracking questions to private order history", () => {
   const reply = answerStoreQuestion("where is my oder delivery");
   assert.equal(reply.action.href, "/orders");

@@ -2,9 +2,10 @@ import Fuse from "fuse.js";
 import { parseBudget } from "./parseBudget.js";
 
 const STOP_WORDS = new Set([
-  "a", "an", "and", "any", "are", "available", "buy", "can", "do", "find", "for", "have",
+  "a", "an", "and", "any", "are", "available", "buy", "can", "do", "find", "for", "have", "help", "how",
   "i", "in", "is", "item", "looking", "me", "my", "need", "of", "please", "product",
   "nee", "recommend", "show", "some", "something", "suggest", "the", "to", "want", "with", "you",
+  "what", "when", "where", "why",
 ]);
 
 const NEEDS = [

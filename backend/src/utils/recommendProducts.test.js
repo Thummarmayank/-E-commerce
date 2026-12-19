@@ -66,6 +66,11 @@ test("does not invent a suggestion for unrelated text", () => {
   assert.deepEqual(result.products, []);
 });
 
+test("does not turn a how-to-buy question into product suggestions", () => {
+  const result = recommendProducts(products, "how to by");
+  assert.deepEqual(result.products, []);
+});
+
 test("keeps gendered shoe suggestions in the requested category", () => {
   const mens = recommendProducts(products, "men shoes");
   const womens = recommendProducts(products, "women shoes");
